@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "source": {
+        "title": "1 · Wykryto PS5",
+        "description": "Dostępne konsole: {count}. Sprawdź wybór i przejdź do profili. Połączenie zapiszesz dopiero na końcu.",
+        "data": {
+          "choice": "Wybierz połączenie lub działanie"
+        }
+      },
+      "manual": {
+        "title": "Wybierz encje tej samej konsoli",
+        "description": "W Core wybierz Status aktywności. W PS5 MQTT wybierz Activity.",
+        "data": {
+          "power": "Przełącznik PS5",
+          "activity": "Aktywność"
+        }
+      },
+      "profiles": {
+        "title": "2 · Konta PSN",
+        "description": "Wpisz dokładne nazwy PSN. Zachowaj kolejność profili, bo do pozycji przypisane są limity i historia.",
+        "data": {
+          "first": "Pierwszy profil",
+          "second": "Drugi profil"
+        }
+      },
+      "confirm": {
+        "title": "3 · Test odczytu",
+        "description": "Zasilanie: {power}. Aktywność: {activity}. Profile: {profiles}. Test nie usypia konsoli.",
+        "data": {
+          "accept": "Potwierdzam wybór i kolejność kont"
+        }
+      },
+      "offline": {
+        "title": "Core wykryty · Brak gotowej PS5",
+        "description": "Wykryto encje Core. Sprawdź, czy masz **Core 0.6.0 lub nowszy**. Wersja 0.5.7 nie przekazuje wszystkich danych. [Instrukcja Core](https://github.com/nero-Ha/ps5-guardian-core#install)\n\nSprawdź parowanie, sterowanie i MQTT. Odczekaj 10 sekund i wybierz „Szukaj ponownie”.",
+        "data": {
+          "choice": "Wybierz połączenie lub działanie"
+        }
+      },
+      "missing_core": {
+        "title": "Nie znaleziono Guardian Core",
+        "description": "Do połączenia przez Core potrzebujesz **PS5 Guardian Core 0.6.0 lub nowszego**. Jeśli masz PS5 MQTT, możesz wybrać go z listy.\n\n**Pierwsza instalacja**\n\n1. [Dodaj repozytorium do Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnero-Ha%2Fps5-guardian-core).\n2. W **Ustawienia → Aplikacje → Sklep** wyszukaj PS5 Guardian Core i sprawdź wersję. Jeśli widzisz tylko 0.5.7, poczekaj na aktualizację.\n3. [Skonfiguruj Core według instrukcji](https://github.com/nero-Ha/ps5-guardian-core#install), uruchom i sparuj PS5. Włącz sterowanie oraz wykrywanie MQTT.\n\n**Masz już Core?** Sprawdź wersję i MQTT. Wybierz „Szukaj ponownie” i zatwierdź.",
+        "data": {
+          "choice": "Wybierz połączenie lub działanie"
+        }
+      }
+    },
+    "error": {
+      "unavailable": "Brak świeżych danych. Sprawdź sieć i MQTT.",
+      "mismatch": "Niezgodne encje lub zasilanie. Sprawdź wybór.",
+      "profiles": "Podaj różne nazwy PSN.",
+      "disabled": "Włącz sterowanie Core."
+    },
+    "abort": {
+      "missing": "Ponów wyszukiwanie"
+    }
+  }
+}

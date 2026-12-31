@@ -1,0 +1,23 @@
+{
+  "domain": "ps5_guardian",
+  "name": "PS5 Guardian",
+  "version": "0.9.0",
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "panel_custom",
+    "websocket_api",
+    "http"
+  ],
+  "requirements": [
+    "pyotp==2.9.0"
+  ],
+  "codeowners": [
+    "@nero-Ha"
+  ],
+  "documentation": "https://github.com/nero-Ha/ps5-guardian",
+  "iot_class": "local_push",
+  "integration_type": "service",
+  "single_config_entry": true,
+  "issue_tracker": "https://github.com/nero-Ha/ps5-guardian/issues"
+}

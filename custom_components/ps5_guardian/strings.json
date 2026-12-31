@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "source": {
+        "title": "1 · PS5 detected",
+        "description": "Available consoles: {count}. Check the selection before continuing to profiles. Confirm at the end.",
+        "data": {
+          "choice": "Connection or action"
+        }
+      },
+      "manual": {
+        "title": "Select entities from one console",
+        "description": "Use the status reason sensor for Core or Activity for PS5 MQTT.",
+        "data": {
+          "power": "Power switch",
+          "activity": "Activity"
+        }
+      },
+      "profiles": {
+        "title": "2 · PSN accounts",
+        "description": "Enter exact PSN names. Keep the order to preserve the correct limit and history for each slot.",
+        "data": {
+          "first": "First profile",
+          "second": "Second profile"
+        }
+      },
+      "confirm": {
+        "title": "3 · Reading check",
+        "description": "Power: {power}. Activity: {activity}. Profiles: {profiles}. The test does not put the PS5 to rest.",
+        "data": {
+          "accept": "Confirm source and profile order"
+        }
+      },
+      "offline": {
+        "title": "Core detected · No PS5 ready",
+        "description": "Core entities detected. Check for **Core 0.6.0 or newer**. Version 0.5.7 lacks required data. [Core guide](https://github.com/nero-Ha/ps5-guardian-core#install)\n\nCheck pairing, control and MQTT. Wait 10 seconds and search again.",
+        "data": {
+          "choice": "Connection or action"
+        }
+      },
+      "missing_core": {
+        "title": "Guardian Core not found",
+        "description": "This connection needs **PS5 Guardian Core 0.6.0 or newer**. Already using PS5 MQTT? Select it below.\n\n1. [Add the repository to Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnero-Ha%2Fps5-guardian-core).\n2. Open **Settings → Apps → App store** and find PS5 Guardian Core. If only 0.5.7 is available, wait for an update.\n3. [Configure Core](https://github.com/nero-Ha/ps5-guardian-core#install), start it and pair your PS5. Enable control and MQTT discovery.\n\n**Already installed?** Check the version and MQTT. Select Search again and submit.",
+        "data": {
+          "choice": "Connection or action"
+        }
+      }
+    },
+    "error": {
+      "unavailable": "No fresh readings. Check LAN and MQTT.",
+      "mismatch": "Mismatched entities or power states.",
+      "profiles": "Enter distinct PSN names.",
+      "disabled": "Enable Core control."
+    },
+    "abort": {
+      "missing": "Search again"
+    }
+  }
+}
