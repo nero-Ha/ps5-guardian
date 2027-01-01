@@ -216,6 +216,19 @@ main.open aside nav button[data-page].active{background:linear-gradient(125deg,#
 main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#155358;box-shadow:inset 0 -3px #64f7cf}
 #guideMenu button{overflow-wrap:anywhere;min-width:0}
 @media(max-width:760px){main.open aside nav{grid-template-columns:repeat(6,minmax(0,1fr))}main.open aside nav button[data-page]{grid-column:span 2;font-size:13px;min-height:47px}main.open aside nav button[data-page]:nth-child(n+4){grid-column:span 3}main.open aside nav button[data-page]:before{font-size:16px}}
+.playTools{border-top:1px solid #ffffff20;margin-top:14px;padding-top:5px}
+.playHours{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0;font-size:14px}
+.playHours span,.playTools small{color:#b8c5dd}
+.minutes,.powerTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}
+.powerTools{grid-template-columns:1fr 1fr;margin:14px 0 0}
+.playTools button{min-height:44px;border-radius:13px;padding:7px 2px;font-size:clamp(12px,3.4vw,15px);font-weight:700;background:#173951;color:#99ebff;border:1px solid #397795}
+.powerTools button{background:#292956;color:#dedaff;border-color:#585896}
+.powerTools button:last-child{background:#472032;color:#ffb5c7;border-color:#964962}
+.playTools button:disabled{opacity:.45}
+.playTools button:enabled:hover{filter:brightness(1.2)}
+.playTools button:enabled:active{transform:scale(.96)}
+.meter strong,.stats b{font-variant-numeric:tabular-nums}
+@media(max-width:360px){.minutes{grid-template-columns:1fr 1fr}}
 </style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
       <div role="alert" id="error"></div><div id="taskAlert" role="status"></div><section></section><div id="body"></div></main>`;
     this.find = selector => this.shadowRoot.querySelector(selector);
@@ -661,10 +674,17 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       return `<div class="meter"><div><small>${label}</small><strong>${duration(left)}</strong><small>Limit dzienny · ${limit} min</small></div>
       <div class="dial" style="--fill:${percent}%;--ink:${percent>=90?'#ff8b9b':'#86a8ff'}"><div><b>${percent}%</b><small>wykorzystano</small></div></div></div>`
     };
+    const hours=d.today.hours;
     const parts=String(d.reason||"").split(" — ");
     this.find("section").innerHTML=`<article><div class="top"><h2>Czas gry dzisiaj</h2><span class="pill ${game?"live":""}">${game?"Naliczanie aktywne":warning?"Pomiar wstrzymany":d.signal==="off"?"PS5 w spoczynku":"Brak zgłoszonej gry"}</span></div>
     <div class="cgWrap"><div class="cgLayout ${shared?"":"dual"}">${shared?meter("Pozostało wspólnie",d.left,d.counts[0],d.today.limits[0]):(d.profile_names||["Profil 1","Profil 2"]).map((n,i)=>meter(n,d.balances[i+1],d.counts[i+1],d.today.limits[i])).join("")}
-    <div id="controlPS"></div></div></div><div class="stats"><div><small>Wykorzystano</small><b>${duration(d.counts[0])}</b></div><div><small>Nagrody</small><b>+${d.bonus} min</b></div><div><small>Niepewny czas</small><b>${duration(d.uncertain)}</b></div></div></article>
+    <div id="controlPS"></div></div></div><div class="stats"><div><small>Wykorzystano</small><b>${duration(d.counts[0])}</b></div><div><small>Nagrody</small><b>+${d.bonus} min</b></div><div><small>Niepewny czas</small><b>${duration(d.uncertain)}</b></div></div>
+    <div class="playTools">
+      <div class="playHours"><span>${d.today.vacation?"Wakacje":"Godziny gry"}</span><b>${hours[0]===hours[1]?"Cała doba":hours.join(" – ")}</b></div>
+      ${(shared?["Wspólny czas"]:d.profile_names).map((name,i)=>name?`<div class="playHours"><b>${escapeText(name)}</b><span>Dziś +${d.extensions[i]} min</span></div><div class="minutes">${[10,15,30,60].map(m=>`<button data-action="extend" data-slot="${i}" data-id="${m}" aria-label="Dodaj ${m} min · ${escapeText(name)}">+${m} min</button>`).join("")}</div>`:"").join("")}
+      <small>Do północy · przerwy i blokady nadal obowiązują</small>
+      ${d.admin&&d.enforce?`<div class="powerTools"><button data-action="end" ${d.power==="on"?"":"disabled"}>Uśpij PS5</button><button data-action="${d.blocked?"unlock":"today"}">${d.blocked?"Zdejmij blokadę":"Zablokuj na dziś"}</button></div>`:""}
+    </div></article>
 
     <article><div class="top"><h2>PlayStation 5</h2><span class="pill ${d.power==="on"&&!warning?"live":""}">${warning?"Sprawdź dane":d.power==="on"?"Włączona":"Spoczynek"}</span></div>
     <div class="game"><i>PS</i><div><b>${escapeText(game?parts.slice(1).join(" — ")||"Gra":state)}</b><small>${escapeText(game?parts[0]:d.reason)}</small></div></div>
@@ -677,7 +697,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       return `<div class="quest ${review?"review":""}"><svg viewBox="0 0 48 48" aria-hidden="true">${art}</svg><div><b>${escapeText(t.title)}</b><small>${review?"Do zatwierdzenia":"Oczekuje na wykonanie"}</small></div><em>+${t.reward} min</em></div>`
     }).join("")}</article>`:""}
     <article><div class="top"><h2>Ostatnie wydarzenia</h2><button data-go="Historia">Historia →</button></div>${log.slice(0,3).map(([stamp,actor,msg])=>info(msg,stamp.slice(0,10)===d.day?stamp.slice(11,16):stamp.slice(5,10))).join("")||"<small>Brak wpisów</small>"}</article>`;
-    this.find("section").onclick=e=>{if(e.target.dataset.go){this.page=e.target.dataset.go;this.render(true)}};
+    this.find("section").onclick=e=>{if(e.target.dataset.action)return body.onclick(e);if(e.target.dataset.go){this.page=e.target.dataset.go;this.render(true)}};
     const pages=["Dzisiaj","Zadania","Historia","Ustawienia","Bezpieczeństwo"];
     if(refresh)this.find("nav").innerHTML=pages.map((p,i)=>`<button aria-current="${this.page===p?"page":"false"}" data-page="${p}" data-icon="${["⌂","☑","◷","⚙","🛡️"][i]}" class="${this.page===p?"active":""}">${i?p:"Start"}</button>`).join("");
     const body = this.find("#body");
@@ -719,12 +739,8 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         };
         draw();this.controlJob=setInterval(draw,1000)
       }
-      const hours=d.today.hours;
-      body.innerHTML = (!d.pin_ready?(d.eligible?'<button class="primary" data-action="pin_setup">Ustaw PIN rodzica</button>':'Poproś właściciela HA o ustawienie PIN-u'):"")+
-        row(d.today.vacation?"Wakacje":"Godziny gry",hours[0]===hours[1]?"Cała doba":hours.join(" – "))+
-        (shared?["Wspólny czas"]:(d.profile_names||["Profil 1","Profil 2"])).map((name,i)=>`<article><b>${name} · dziś +${d.extensions[i]} min</b><div class="quick">${[10,15,30,60].map(m=>`<button data-action="extend" data-slot="${i}" data-id="${m}">+${m} min</button>`).join("")}</div><small>Do północy. Przerwy i blokady nadal obowiązują.</small></article>`).join("")+
-        (d.admin && d.enforce ? `<nav><button data-action="end" ${d.power==="on"?"":"disabled"}>Uśpij PS5</button><button class="warn" data-action="${d.blocked?"unlock":"today"}">${d.blocked?"Zdejmij blokadę":"Zablokuj na dziś"}</button></nav>`:"")+
 
+      body.innerHTML = (!d.pin_ready?(d.eligible?'<button class="primary" data-action="pin_setup">Ustaw PIN rodzica</button>':'Poproś właściciela HA o ustawienie PIN-u'):"")+
         "<details><summary>Szczegóły pomiaru"+"</summary>"+(source?"<p>"+escapeText(source)+"</p>":"")+row(d.profile_names?.[0]||"Profil 1",duration(d.counts[1]))+row(d.profile_names?.[1]||"Profil 2",duration(d.counts[2]))+
         row("PS5 włączona",duration(d.used))+
         row("Niepewna aktywność",duration(d.uncertain))+row("Brak danych",duration(d.gap))+

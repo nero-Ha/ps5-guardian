@@ -51,11 +51,11 @@ async def async_setup_entry(hass, entry):
     hass.data[DOMAIN] = guardian
     await panel_custom.async_register_panel(
         hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Parental Control",
-        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=093clock", require_admin=True,
+        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=094tools", require_admin=True,
     )
     await panel_custom.async_register_panel(
         hass, PATH+"-rodzic", "ps5-guardian-panel", sidebar_title=None,
-        module_url=URL+"?v=093clock", require_admin=False)
+        module_url=URL+"?v=094tools", require_admin=False)
     entry.async_on_unload(async_track_state_change_event(
         hass, [entry.data[k] for k in ("power", "activity")], guardian.tick))
     entry.async_on_unload(async_track_time_interval(
