@@ -66,7 +66,8 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_unload_entry(hass, entry):
-    if entry.data.get("setup_pending"):
+    # Reconfigure updates entry.data before unloading the previous panel.
+    if DOMAIN not in hass.data:
         frontend.async_remove_panel(hass, PATH)
         return True
     frontend.async_remove_panel(hass, PATH+"-rodzic")
