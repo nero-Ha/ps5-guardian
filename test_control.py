@@ -24,6 +24,25 @@ async def run(outcome,anonymous=False):
  state(0)
  await g.start()
  assert not g.data['enforce']
+ cast=S(id='cast',is_active=True,is_admin=False,is_owner=False,system_generated=True)
+ ha.config_entries.async_entries.return_value=[S(data={'user_id':'cast'})]
+ async def denied(action,card=True):
+  try:
+   await g.request(cast,action,{},card=card)
+  except PermissionError:
+   return
+  raise AssertionError(action)
+ await denied('read')
+ g.data.update(child='kid',enabled=False)
+ status=await g.request(cast,'read',{},card=True)
+ assert status['cast_view'] and not status['admin'] and not status['enabled']
+ assert status['left']>0 and not status['tasks']
+ await denied('read',False)
+ await denied('approve')
+ cast.id='unrelated'
+ await denied('read')
+ g.data.update(child='')
+
  g.data.update(enforce=True,limits=[1]*7)
  for t in (15,30,45,60):
   state(t)

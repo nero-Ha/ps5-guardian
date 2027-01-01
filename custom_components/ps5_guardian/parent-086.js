@@ -1,3 +1,4 @@
+import { guardianLanguage } from "./language.js?v=097"
 const escapeText = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const duration = seconds => [Math.floor(seconds/3600), Math.floor(seconds/60)%60, Math.floor(seconds)%60]
   .map(n => String(n).padStart(2,"0")).join(":");
@@ -56,7 +57,7 @@ function controlView(d,elapsed,interrupted){
   const label=time?(rest?"do końca przerwy":"do przerwy"):gap?"brak danych":ready?"zaliczona":asleep&&restricted?"spoczynek":restricted||failed||attempt?"kontrola PS5":"bez przerw";
   const fill=Math.max(0,Math.min(100,progress??(tone==="blue"?0:100)));
   const detail=time?(rest?"Spoczynek potwierdzony":p.playing?"Gra · "+p.play/60+" min → "+p.rest/60+" min przerwy":"Odliczanie wstrzymane"):title;
-  return `<div class="dial cgDial" data-tone="${tone}" style="--fill:${fill}%" title="${escapeText(hint)}"><div><b style="font-size:${value.length>5?18:26}px">${escapeText(value)}</b><small>${label}</small></div></div>
+  return `<div class="cgDial"><div class="dial" data-tone="${tone}" style="--fill:${fill}%" title="${escapeText(hint)}"><div><b style="font-size:${value.length>5?18:26}px">${escapeText(value)}</b></div></div><small class="cgBelow">${label}</small></div>
     <div class="cgInfo"><b>${escapeText(detail)}</b>${d.enforce?"":" · Tylko obserwacja"}${!time&&restricted||gap||interrupted||failed?"<br>"+escapeText(hint):""}
     ${notice?`<details><summary>Ostatni komunikat ${escapeText(at)}</summary>${escapeText(notice)} · MQTT: ${mqtt}</details>`:""}</div>`;
 }
@@ -251,10 +252,16 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
 #settings footer button.primary,#tasks button[data-action=approve],button[data-action=unlock]{background:#6be6bd;color:#062f25;border:1px solid #7ff3cf}
 #tasks button[data-action=remove_task],#tasks button[data-action=reject],.playTools button[data-action=today]{background:#502034;color:#ffd6dd;border:1px solid #c65775}
 #settings footer button:disabled{opacity:.48}
-</style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
+.cgLayout #controlPS>.cgDial,.cgLayout .cgDial{display:grid;justify-items:center;align-content:center;gap:5px}
+.cgDial .dial{color:var(--ink)}.cgBelow{text-align:center;font-size:13px;color:#d6e5ff}
+#guardianLang{background:#192b47;color:#f3f8ff;border-radius:10px;padding:6px;width:auto;max-width:84px;min-width:0}
+@media(max-width:500px){header #guardianLang{max-width:68px}header .brand{font-size:12px}}
+</style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><select id="guardianLang" aria-label="Język / Language"><option value="auto">Auto</option><option value="pl">PL</option><option value="en">EN</option></select><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
       <div role="alert" id="error"></div><div id="taskAlert" role="status"></div><section></section><div id="body"></div></main>`;
     this.find = selector => this.shadowRoot.querySelector(selector);
     this.find("header button").onclick = () => this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true}));
+    this.askConfirm=message=>window.confirm(this.language.text(message))
+    this.language=guardianLanguage(this.shadowRoot,()=>this.home?.language,this.find("#guardianLang"))
     this.page = "Dzisiaj";
     this.find("#taskAlert").onclick = e=>{
       if(!this.data) return;
@@ -265,16 +272,16 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
     this.find("nav").onclick = e => {
       if (e.target.tagName !== "BUTTON") return;
       if(this.page===e.target.dataset.page)return;
-      if(this.find("#settings output")?.textContent==="Niezapisane zmiany"&&!confirm("Opuścić ustawienia bez zapisywania zmian?"))return;
+      if(["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent)&&!this.askConfirm("Opuścić ustawienia bez zapisywania zmian?"))return;
       this.page=e.target.dataset.page; if(this.page==="Zadania"&&!this.data.enabled){this.page="Ustawienia";this.group="tasks"}
       this.render(true);
     };
     this.find("#body").onclick = e => {
       const {action,id} = e.target.dataset;
-      if (["end","today","unlock"].includes(action) && !confirm(e.target.textContent+"?")) return;
+      if (["end","today","unlock"].includes(action) && !this.askConfirm(e.target.textContent+"?")) return;
       if(action==="remove_task"){
         const t=this.data.tasks[id];
-        if(!t||!confirm("Usunąć zadanie „"+t.title+"”? Przyznane minuty pozostaną."))return;
+        if(!t||!this.askConfirm("Usunąć zadanie „"+t.title+"”? Przyznane minuty pozostaną."))return;
         this.sync(action,{id,status:t.status});return
       }
       if (action) this.sync(action,action==="extend"?{minutes:Number(id),slot:Number(e.target.dataset.slot)}:{id});
@@ -285,20 +292,20 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       const values = new FormData(form);
       if(form.id==="weekly"){
         const nums=k=>values.getAll(k).map(Number);
-        if(confirm("Zapisać limity? Zmniejszenie czasu może spowodować uśpienie konsoli."))this.sync("daily_limits",{limits:nums("limits"),second:nums("second")});return
+        if(this.askConfirm("Zapisać limity? Zmniejszenie czasu może spowodować uśpienie konsoli."))this.sync("daily_limits",{limits:nums("limits"),second:nums("second")});return
       }
       if(form.id==="grant"){
-        if(this.find("#settings output")?.textContent==="Niezapisane zmiany"){form.querySelector("output").textContent="Najpierw zapisz ustawienia.";return}
+        if(["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent)){form.querySelector("output").textContent="Najpierw zapisz ustawienia.";return}
         const user=values.get("user"),rights=values.getAll("rights");
         if(!user||!rights.length){form.querySelector("output").textContent="Wybierz osobę i uprawnienia.";return}
         const family=values.get("loginMode")==="ha";
-        if(confirm(this.data.candidates[user]+" · "+Array.from(form.querySelectorAll("input:checked"),input=>input.closest("label").textContent.trim()).join(", ")+" · "+(family?"Bez PIN-u Guardiana na wszystkich urządzeniach tego konta HA.":"Logowanie Guardiana wymagane.")+" Zapisać dostęp?"))this.sync("delegate",{user,rights,family});return
+        if(this.askConfirm(this.data.candidates[user]+" · "+Array.from(form.querySelectorAll("input:checked"),input=>input.closest("label").textContent.trim()).join(", ")+" · "+(family?"Bez PIN-u Guardiana na wszystkich urządzeniach tego konta HA.":"Logowanie Guardiana wymagane.")+" Zapisać dostęp?"))this.sync("delegate",{user,rights,family});return
       }
       if(form.id==="parents"){
-        if(this.find("#settings output")?.textContent==="Niezapisane zmiany"){form.querySelector("output").textContent="Najpierw zapisz ustawienia.";return}
+        if(["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent)){form.querySelector("output").textContent="Najpierw zapisz ustawienia.";return}
         const all=values.get("policy")==="auto",ids=all?[]:values.getAll("parent");
         const names=ids.map(id=>this.data.eligible[id]).join(", ");
-        if(confirm((all?"Pełny panel otrzymają wszyscy obecni i przyszli administratorzy HA.":names?"Wybrani administratorzy HA · "+names:"Żaden dodatkowy administrator HA nie otrzyma dostępu.")+"\nWłaściciel i rodzice z osobnymi uprawnieniami zachowają dostęp. Zapisać?"))this.sync("parents",{all,ids});
+        if(this.askConfirm((all?"Pełny panel otrzymają wszyscy obecni i przyszli administratorzy HA.":names?"Wybrani administratorzy HA · "+names:"Żaden dodatkowy administrator HA nie otrzyma dostępu.")+"\nWłaściciel i rodzice z osobnymi uprawnieniami zachowają dostęp. Zapisać?"))this.sync("parents",{all,ids});
         return;
       }
       if (form.id === "settings") {
@@ -307,11 +314,11 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           this.find("#settings output").textContent="Wybierz konto i przyznaj co najmniej 1 minutę.";
           return;
         }
-        if(values.has("enforce") && !this.data.enforce && !confirm("Włączyć automatyczne usypianie PS5 po limicie lub przy blokadzie?")) return;
+        if(values.has("enforce") && !this.data.enforce && !this.askConfirm("Włączyć automatyczne usypianie PS5 po limicie lub przy blokadzie?")) return;
         const plan={hours:values.getAll("from").map((v,i)=>[v,values.getAll("to")[i]]),holiday:[values.get("vf"),values.get("vt")],start:values.get("start"),until:values.get("until"),minutes:Number(values.get("holidayMinutes")),breaks:fields.breaks.checked,play:Number(fields.play.value)||60,rest:Number(fields.rest.value)||10};
         this.sync("settings",{plan,mode:values.get("mode"),second:values.getAll("second").map(Number),enforce:values.has("enforce"),limits:values.getAll("limit").map(Number),cap:Number(values.get("cap")),
           ...Object.fromEntries(["junior_screen","junior_speaker","junior_style","junior_sound"].filter(k=>values.has(k)).map(k=>[k,values.get(k)])),junior_browser:values.has("junior_browser"),junior_voice:values.has("junior_voice"),phone_decisions:values.has("phone_decisions"),parent_phone:values.get("parent_phone")||"",child_phone:values.get("child_phone")||"",enabled:values.has("enabled"),child:values.get("child")});
-      } else if(this.find("#settings output")?.textContent==="Niezapisane zmiany"){
+      } else if(["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent)){
         form.querySelector("output").textContent="Najpierw zapisz zmiany ustawień.";
       } else this.sync("add",{title:values.get("title"),reward:Number(values.get("reward"))});
     };
@@ -319,9 +326,11 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
   set hass(value) {
     if(this.home && this.home.user?.id!==value.user?.id)this.lockPanel()
     this.home=value
+    this.language.refresh()
     if(this.isConnected&&!this.checked)this.checkGate()
   }
   connectedCallback(){
+    this.language.start()
     this.onUse=e=>{
       if(!this.token||!e.isTrusted||document.hidden)return;
       if(Date.now()>=this.until){this.lockPanel();return}
@@ -346,6 +355,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
     this.lockJob=setTimeout(()=>this.lockPanel(),this.idle*60000);
   }
   disconnectedCallback(){
+    this.language.stop()
     for(const k of ["pointerdown","keydown","wheel","touchmove"])this.removeEventListener(k,this.onUse);
     clearInterval(this.controlJob);clearInterval(this.poll)
     document.removeEventListener("visibilitychange",this.hideGate)
@@ -591,7 +601,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
     const call=args=>this.home.callWS({type:"ps5_guardian/access",session:this.token,...args});
     const changeDevice=async args=>{
       if(this.busy||!this.token)return;
-      if(!confirm("Zastosować zmianę i zablokować wszystkie sesje Guardiana na Twoim koncie?"))return;
+      if(!this.askConfirm("Zastosować zmianę i zablokować wszystkie sesje Guardiana na Twoim koncie?"))return;
       const session=this.token;this.busy=true;
       try{
         const password=await this.askPin(false);
@@ -631,7 +641,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       if(f.fresh.value!==f.again.value){out.textContent="Wpisane wartości się różnią.";return}
       const second=!f.namedItem("target").value&&f.second.checked;
       if(second&&!/^\d{6}$/.test(f.otp.value)){out.textContent="Połącz aplikację i wpisz 6 cyfr.";return}
-      if(!confirm("Zmienić logowanie · "+f.namedItem("target").selectedOptions[0].textContent+"? Wybrane konto zostanie wylogowane z Guardiana."))return;
+      if(!this.askConfirm("Zmienić logowanie · "+f.namedItem("target").selectedOptions[0].textContent+"? Wybrane konto zostanie wylogowane z Guardiana."))return;
       this.busy=true;
       try{
         const current_otp=d.mfa&&!(Date.now()<this.recoverUntil&&!f.namedItem("target").value)?await this.askPin(false,true):"";
@@ -838,12 +848,13 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           <p>Wybierz konto do podglądu czasu i przerw. Dostęp obejmuje też wspólne ekrany Cast z kartą Junior.</p>
             <label>Login w Home Assistant<select name="child"><option value="">Bez dostępu do Junior</option>
             ${Object.entries(d.users).map(([id,name])=>`<option value="${id}" ${id===d.child?"selected":""}>${escapeText(name)}</option>`).join("")}</select></label>
+          <p id="jrCastMissing" style="color:#ffc887">Google Hub czeka na konto. Wybierz login dziecka powyżej i zapisz.</p>
           <details class="jrGuide"><summary>Jak dodać kartę Junior?</summary>
             <p>${d.cards_status==="ready"?"Karty są zarejestrowane. Odśwież pulpit.":"Dodaj moduł w zasobach pulpitu, jeśli brakuje kart."}</p>
             <p>Edytuj pulpit → Dodaj kartę → wpisz <b>PS5 Junior</b>. Wybierz wygląd i zapisz.</p>
             <div class="jrSamples" aria-label="Przykładowe wyglądy"><span>Kosmos<b>✦ 42 min</b></span><span>Orbita<b>◔ 70%</b></span><span>Puls<b>▰▰▰▱</b></span></div>
             <button type="button" id="jrDemo">▷ Pokaż krok po kroku</button>
-            ${d.cards_status==="ready"?"":'<code style="overflow-wrap:anywhere">/ps5_guardian_static/guardian-time-card.js?v=096</code>'}
+            ${d.cards_status==="ready"?"":'<code style="overflow-wrap:anywhere">/ps5_guardian_static/guardian-time-card.js?v=097</code>'}
           </details>
           <details class="jrAccessInfo"><summary>Telefon i Google Hub</summary><div class="jrGrid">
             <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><b>Telefon dziecka</b><strong id="jrPhone"></strong><p>Na telefonie otwórz pulpit z kartą Junior na tym samym koncie.</p></div>
@@ -1015,8 +1026,8 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         
         this.find("#family").onclick=e=>{
           const {edit,revoke}=e.target.dataset;
-          if(revoke&&this.find("#settings output")?.textContent==="Niezapisane zmiany"){this.find("#savedRole").textContent="Najpierw zapisz ustawienia.";return}
-          if(revoke&&confirm("Odebrać dostęp · "+(people[revoke]||"Konto niedostępne")+"?"))this.sync("delegate",{user:revoke,rights:[]});
+          if(revoke&&["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent)){this.find("#savedRole").textContent="Najpierw zapisz ustawienia.";return}
+          if(revoke&&this.askConfirm("Odebrać dostęp · "+(people[revoke]||"Konto niedostępne")+"?"))this.sync("delegate",{user:revoke,rights:[]});
           if(e.target.id==="cancelRole"){g.hidden=true;g.style.display="none"}
           if(edit||e.target.id==="invite"){g.hidden=false;g.style.display="block";sel.value=edit||"";load();review();g.scrollIntoView({block:"center"});sel.focus({preventScroll:true})}
         };
@@ -1043,6 +1054,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         this.find("#juniorState").textContent=changed?"Do zapisania":uid?"Konto przypisane":"Brak konta";
         this.find("#jrPhone").textContent=uid?recipient:"Brak dostępu";
         this.find("#jrHub").textContent=uid?"Cast · "+recipient:"Brak dostępu";
+        this.find("#jrCastMissing").hidden=!!uid;
         this.find("#jrAccount").textContent="Junior · "+recipient+" →";
         this.find("#jrWarning").hidden=!changed;
         this.find("#jrWarning").textContent=(d.child?"Zmiana konta resetuje zgłoszenia i wybór powiadomień. ":"")+(uid?"Zapisz ustawienia, aby przypisać konto.":"Zapisanie odłączy kartę i wyłączy zadania.");
@@ -1114,7 +1126,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           menu.querySelector('[data-area="'+key+'"]').setAttribute("aria-pressed",String(on));
           for(const n of nodes)if(n){n.hidden=!on;n.classList.toggle("reveal",on)}
         }
-        form.hidden=this.group==="family"&&this.find("#settings output")?.textContent!=="Niezapisane zmiany";
+        form.hidden=this.group==="family"&&!["Niezapisane zmiany","Unsaved changes"].includes(this.find("#settings output")?.textContent);
         form.querySelector("footer").hidden=this.group==="family"&&form.hidden;
       };
       menu.onclick=e=>{const a=e.target.closest("button");if(a){

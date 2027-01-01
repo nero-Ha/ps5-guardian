@@ -2,7 +2,7 @@
 import logging
 
 PATH = "/ps5_guardian_static/guardian-time-card.js"
-URL = PATH + "?v=096"
+URL = PATH + "?v=097"
 
 
 async def register_cards(hass):

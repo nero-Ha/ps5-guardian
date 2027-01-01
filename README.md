@@ -2,7 +2,7 @@
 
 # PS5 Parental Control · Parental controls for Home Assistant
 
-**0.9.6 · Public test version** — Polish parent panel and Junior card, Polish and English setup. One console and up to two PSN profile names. Independent project, not affiliated with Sony. For new installations. Do not overwrite a private development installation.
+**0.9.7 · Public test version** — Polish parent panel and Junior card with partial English translation, Polish and English setup. One console and up to two PSN profile names. Independent project, not affiliated with Sony. For new installations. Do not overwrite a private development installation.
 
 [Add this custom repository to HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=nero-Ha&repository=ps5-guardian&category=integration) · [Guardian Core app](https://github.com/nero-Ha/ps5-guardian-core)
 
@@ -13,7 +13,7 @@
 3. Wybierz jedno źródło. Zalecany [PS5 Guardian Core 0.6.0+](https://github.com/nero-Ha/ps5-guardian-core#install) instalujesz ze sklepu aplikacji Home Assistant. Sparuj PS5, włącz sterowanie i wykrywanie MQTT. Alternatywnie użyj działającego PS5 MQTT. Nie uruchamiaj obu kontrolerów jednocześnie do sterowania tą samą konsolą.
    W panelu otwórz integrację → ⋮ przy wpisie PS5 Parental Control → Konfiguruj ponownie. Wykrywanie korzysta z rejestru encji MQTT. Przy braku wyniku sprawdź wersję Core, brokera i stan PS5. Ręczny wybór Core też wymaga zarejestrowanej pary encji z jednej konsoli. PS5 MQTT wymaga encji zasilania i aktywności z atrybutami device_status, power, players i title_id.
 4. Wpisz nazwy profili PSN w kolejności zgodnej z limitami. Zatwierdź źródło. Otwórz panel administratora przez HTTPS. Ustaw własne zabezpieczenie i sprawdź liczniki przed włączeniem egzekwowania limitów. Ustawienia początkowe nie włączają automatycznego usypiania.
-5. W **Ustawienia → Junior** wybierz konto dziecka i zapisz. Licznik działa bez zadań. **Zadania** włączają zgłoszenia i nagrody. W **Powiadomieniach** wybierasz urządzenia. W standardowym trybie zasobów karty rejestrują się automatycznie. Odśwież pulpit → Edytuj → Dodaj kartę → PS5 Junior. Wybierz Kosmos, Orbita lub Puls. W trybie YAML dodaj zasób modułu `/ps5_guardian_static/guardian-time-card.js?v=096`. Typy kart to `custom:guardian-time-card`, `custom:guardian-orbit-card` i `custom:guardian-pulse-card`. Powiadomienia i głos są opcjonalne. Głos wymaga encji tts.piper. Link powiadomienia dziecka otwiera domyślny pulpit HA. Ekrany HA Cast korzystają ze wspólnego konta i mogą zgłaszać zadania po powiązaniu dziecka. Nagrody wymagają zatwierdzenia rodzica.
+5. W **Ustawienia → Junior** wybierz konto dziecka i zapisz. Licznik działa bez zadań. **Zadania** włączają zgłoszenia i nagrody. W **Powiadomieniach** wybierasz urządzenia. W standardowym trybie zasobów karty rejestrują się automatycznie. Odśwież pulpit → Edytuj → Dodaj kartę → PS5 Junior. Wybierz Kosmos, Orbita lub Puls. W trybie YAML dodaj zasób modułu `/ps5_guardian_static/guardian-time-card.js?v=097`. Typy kart to `custom:guardian-time-card`, `custom:guardian-orbit-card` i `custom:guardian-pulse-card`. Powiadomienia i głos są opcjonalne. Głos wymaga encji tts.piper. Link powiadomienia dziecka otwiera domyślny pulpit HA. Ekrany HA Cast korzystają ze wspólnego konta i mogą zgłaszać zadania po powiązaniu dziecka. Nagrody wymagają zatwierdzenia rodzica.
 
 ```yaml
 type: custom:guardian-time-card

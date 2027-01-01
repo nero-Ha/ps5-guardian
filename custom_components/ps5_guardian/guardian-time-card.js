@@ -1,3 +1,4 @@
+import { guardianLanguage } from "./language.js?v=097"
 class GuardianTimeCard extends HTMLElement {
   constructor(){
     super()
@@ -139,6 +140,14 @@ ha-card[data-theme]:not([data-theme=""]){background:radial-gradient(ellipse at 8
 ha-card button[data-id]:enabled{background:#6be6bd;color:#082b22;border:1px solid #a1ffdf}
 ha-card button[data-min]:enabled{background:#164477;color:#dbeeff;border:1px solid #589bdd}
 ha-card button:disabled{opacity:.6}
+#pause .breakClock{display:grid;place-items:center;flex:none;gap:4px}
+#pause .breakClock .orbit{width:100px;flex:none}
+#pause .breakClock b{position:relative;font-size:19px;letter-spacing:0}
+#pause .breakClock span{font-size:13px;text-align:center}
+#pause .breakClock+small{flex:1;min-width:0}
+.hub #pause:has(.breakClock){justify-content:center}
+.hub #pause .breakClock .orbit{width:80px}
+.hub #pause .breakClock b{font-size:15px}
 </style><ha-card>
     <div class="sky" aria-hidden="true"><svg viewBox="0 0 170 110">
     <defs><radialGradient id="planet" cx=".3" cy=".2" r=".8"><stop stop-color="#ffd3ff"/><stop offset=".38" stop-color="#bb78fc"/><stop offset="1" stop-color="#391989"/></radialGradient>
@@ -154,6 +163,7 @@ ha-card button:disabled{opacity:.6}
     <header><ha-icon icon="mdi:controller"></ha-icon>PS5 <span class="brandWord">JUNIOR</span><span class="badge" id="status">Łączenie…</span></header>
     <div class="meters"><div><small>Wykorzystano dziś</small><strong>—</strong></div><div><small>Pozostały czas</small><strong class="left">—</strong></div></div>
     <div class="track" role="progressbar" aria-label="Pozostały czas"><i></i></div><div class="meta"><span id="title"></span><b id="percent"></b></div><div id="pause" hidden></div><div id="reward" role="status"></div><main>Łączenie…</main><output role="status"></output><details hidden id="explain"><summary>Jak zdobyć minuty?</summary><p>1. Zrób zadanie i naciśnij „Wykonałem”.</p><p>2. Poczekaj na decyzję rodzica. Dopiero po jego zgodzie dostajesz minuty.</p><p>3. Możesz też poprosić o czas przyciskiem z liczbą minut. Dodatkowy czas nie znosi przerwy ani blokady.</p></details></ha-card>`
+    this.language=guardianLanguage(root,()=>this.h?.language)
     this.statusEl=root.querySelector("#status")
     this.caption=root.querySelector("#title")
     this.percent=root.querySelector("#percent")
@@ -188,6 +198,7 @@ ha-card button:disabled{opacity:.6}
   set hass(h){
     const changed=this.h?.user?.id!==h.user?.id
     this.h=h
+    this.language?.refresh()
     if(changed){this.clear();this.sync()}
   }
   clear(){
@@ -258,27 +269,29 @@ ha-card button:disabled{opacity:.6}
       const [icon,title,clock,desc]=messages[mode]
       if(this.mode!==mode){
         this.mode=mode;box.dataset.mode=mode
-        box.innerHTML=`<div class="orbit"><ha-icon icon="mdi:${icon}"></ha-icon></div><div><span></span><b></b><small></small></div>`
+        box.innerHTML=["play","soon","rest"].includes(mode)?`<div class="breakClock"><div class="orbit"><b></b></div><span></span></div><small></small>`:`<div class="orbit"><ha-icon icon="mdi:${icon}"></ha-icon></div><div><span></span><b></b><small></small></div>`
       }
       box.querySelector("span").textContent=(d.enforce?"":"Trening · ")+title
-      box.querySelector("b").textContent=(rest||play)&&!seconds&&mode!=="unknown"?"Sprawdzam…":clock
+      box.querySelector("b").textContent=(rest||play)&&!seconds&&mode!=="unknown"?"…":clock
       box.querySelector("small").textContent=(d.enforce?"":"Bez automatycznego usypiania. ")+desc
       box.style.setProperty("--progress",(mode==="ready"?100:mode==="unknown"?0:100*seconds/(play?p.play:p.rest))+"%")
     }
     draw();this.countdown=setInterval(draw,1000)
   }
-  connectedCallback(){clearInterval(this.rotate);this.rotate=setInterval(()=>{
+  connectedCallback(){this.language.start();clearInterval(this.timer);clearInterval(this.rotate);this.rotate=setInterval(()=>{
       if(!this.hubRender||document.hidden||this.busy||Date.now()<(this.hold||0))return
       if(this.hubPage==="extra"){this.hubPage=null;this.hubRender()}
       else if(this.main.querySelector('[data-tab="jobs"]')?.textContent.includes("›")){this.turnPage();this.hold=0}
     },12000);this.sync();this.timer=setInterval(()=>{if(!document.hidden&&(this.pending||this.mode==="rest"||this.mode==="wait"||this.mode==="soon"||Date.now()-(this.readAt||0)>=9000))this.sync()},3000)}
-  disconnectedCallback(){clearInterval(this.rotate);clearInterval(this.clockJob);clearInterval(this.timer);clearInterval(this.countdown)}
+  disconnectedCallback(){this.language.stop();clearInterval(this.rotate);clearInterval(this.clockJob);clearInterval(this.timer);clearInterval(this.countdown)}
   async sync(action="read",args={}){
     if(!this.h||this.busy||!this.isConnected||!this.h.user)return
     this.busy=true
     const user=this.h.user.id
     try{
-      const d=await this.h.callWS({type:"ps5_guardian/card",action,args})
+      const req=this.h.callWS({type:"ps5_guardian/card",action,args})
+      let timeout
+      const d=action==="read"?await Promise.race([req,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error("Ponawiam połączenie…")),12000)})]).finally(()=>clearTimeout(timeout)):await req
       if(!this.isConnected||this.h.user.id!==user)return
       this.shadowRoot.querySelector('ha-card').classList.remove('denied')
       const esc=t=>String(t).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;").replaceAll(">","&gt;")
@@ -360,8 +373,8 @@ ha-card button:disabled{opacity:.6}
       if(e.code==="unauthorized"||e.message==="Brak dostępu do panelu"){
         this.clear()
         this.shadowRoot.querySelector("ha-card").classList.add("denied")
-        this.statusEl.textContent="Sprawdź konto"
-        this.msg.textContent="Zalogowano jako "+(this.h.user.name||"użytkownik HA")+". Rodzic musi wybrać konto dziecka w ustawieniach Guardiana. Jeśli to konto rodzica, zgłoszenia są dostępne tylko na koncie dziecka."
+        this.statusEl.textContent="Sprawdź dostęp"
+        this.msg.textContent="Rodzic → Ustawienia → Junior. Wybierz konto dziecka i zapisz. Karta odświeży się sama."
       }else this.msg.textContent=e.message||"Sprawdź połączenie"
     }finally{this.busy=false;if(this.isConnected&&this.h?.user?.id!==user)this.sync()}
   }

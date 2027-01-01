@@ -30,6 +30,7 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig("/ps5_guardian_static/guardian-time-card.js", str(Path(__file__).with_name("guardian-time-card.js")), False),
         StaticPathConfig("/ps5_guardian_static/setup.js", str(Path(__file__).with_name("setup.js")), False),
+        StaticPathConfig("/ps5_guardian_static/language.js", str(Path(__file__).with_name("language.js")), False),
         StaticPathConfig(URL, str(Path(__file__).with_name("parent-086.js")), False)
     ])
     websocket_api.async_register_command(hass, auth_handle)
@@ -54,11 +55,11 @@ async def async_setup_entry(hass, entry):
     hass.data[DOMAIN] = guardian
     await panel_custom.async_register_panel(
         hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Parental Control",
-        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=096cards", require_admin=True,
+        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=097language", require_admin=True,
     )
     await panel_custom.async_register_panel(
         hass, PATH+"-rodzic", "ps5-guardian-panel", sidebar_title=None,
-        module_url=URL+"?v=096cards", require_admin=False)
+        module_url=URL+"?v=097language", require_admin=False)
     entry.async_on_unload(async_track_state_change_event(
         hass, [entry.data[k] for k in ("power", "activity")], guardian.tick))
     entry.async_on_unload(async_track_time_interval(
