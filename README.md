@@ -2,7 +2,7 @@
 
 # PS5 Guardian · Parental controls for Home Assistant
 
-**0.9.0 · Public test version** — Polish parent panel and Junior card, Polish and English setup. One console and up to two PSN profile names. Independent project, not affiliated with Sony. For new installations. Do not overwrite a private development installation.
+**0.9.1 · Public test version** — Polish parent panel and Junior card, Polish and English setup. One console and up to two PSN profile names. Independent project, not affiliated with Sony. For new installations. Do not overwrite a private development installation.
 
 [Add this custom repository to HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=nero-Ha&repository=ps5-guardian&category=integration) · [Guardian Core app](https://github.com/nero-Ha/ps5-guardian-core)
 
@@ -25,3 +25,6 @@ Install Core 0.6.0+ separately from the HA Apps store with MQTT discovery, pairi
 Rules and counters run locally inside Home Assistant. No separate YAML automation is required. PSN login and title/profile reporting depend on Sony and internet access. Installation downloads dependencies. Phone notifications may use external services. LAN power detection alone does not identify the player. A reported title may be paused. Missing, stale or ambiguous data may cause undercounting. Standby requests can fail. This is not a guaranteed lock, full shutdown or a substitute for console parental controls. Protect the MQTT broker and HA accounts. Keep backups private. Do not post credentials, device identifiers or personal logs in issues.
 
 Offline checks: install voluptuous in an isolated Python environment, run `python test_install.py` and `python -m unittest test_sources`. Tests use simulated HA registry and devices. A clean HA installation with real hardware is still required for end-to-end validation.
+
+### 0.9.1
+With Core 0.6.1, named LAN titles with PPSA/CUSA IDs can count against shared time without a known profile. Known video apps are excluded. Other apps or paused games may count. Separate profile balances are not charged for unidentified players. No title from either source means no inferred gameplay.

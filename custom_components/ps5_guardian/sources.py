@@ -48,12 +48,19 @@ def core_observation(power, sensor, names, now):
         return "gap","Niespójny stan zasilania PS5",[]
     if sensor.state=="reported" and is_video(a.get("game")):
         return "idle","Video",[]
-    if sensor.state=="no_title":
-        return "idle","Brak zgłoszonej gry",[]
     profile=str(a.get("profile") or "").casefold()
     active=[i for i,n in enumerate(names) if n and n.casefold()==profile]
     if sensor.state=="reported" and a.get("game") and len(active)==1:
         return "mqtt",names[active[0]]+" — "+str(a["game"]),active
+    title = str(a.get("lan_title") or "").strip()
+    if title and is_video(title):
+        return "idle","Video",[]
+    if sensor.state=="reported" and a.get("game") and not profile:
+        return "unassigned","Gra bez profilu · "+str(a["game"]),[]
+    if title and re.fullmatch(r"(?:PPSA|CUSA)\d{5}",str(a.get("lan_id") or ""),re.I):
+        return "unassigned","Tytuł z PS5 bez profilu · "+title,[]
+    if sensor.state=="no_title":
+        return "idle","Brak zgłoszonej gry",[]
     return "uncertain","Brak jednoznacznej gry i profilu PSN",[]
 
 

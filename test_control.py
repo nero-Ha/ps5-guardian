@@ -6,7 +6,7 @@ import asyncio,sys
 modules={k:MagicMock() for k in ('homeassistant','homeassistant.components','homeassistant.components.http','homeassistant.helpers','homeassistant.helpers.event','homeassistant.helpers.storage','homeassistant.util')}
 with patch.dict(sys.modules,modules):
  from custom_components.ps5_guardian import Guardian,dt_util
-async def run(outcome):
+async def run(outcome,anonymous=False):
  now=datetime(2026,1,5,12,tzinfo=timezone.utc)
  ha=MagicMock()
  ha.services.async_call=AsyncMock()
@@ -17,6 +17,9 @@ async def run(outcome):
  def state(seconds,mode='reported'):
   dt_util.now.return_value=t=now+timedelta(seconds=seconds)
   attrs=dict(profile='Demo',game='Game',power='STANDBY' if mode=='rest' else 'AWAKE',source='guardian_core',control=True,observed_at=t.timestamp()*1000)
+  if anonymous and mode=='reported':
+   mode='offline'
+   attrs.update(profile=None,game=None,lan_title='Example',lan_id='PPSA12345')
   ha.states.get.side_effect={'switch.demo':S(state='off' if mode=='rest' else 'on',attributes={}), 'sensor.demo':S(state=mode,attributes=attrs)}.get
  state(0)
  await g.start()
@@ -26,7 +29,7 @@ async def run(outcome):
   state(t)
   await g.tick(object())
   assert ha.services.async_call.await_count==int(t==60)
- assert g.data['counts']==[60,60,0]
+ assert g.data['counts']==[60,0 if anonymous else 60,0]
  assert ha.services.async_call.await_args.args==('switch','turn_off',{'entity_id':'switch.demo'})
  for t in (75,90,105,120,135,150):
   state(t,outcome)
@@ -37,4 +40,5 @@ async def run(outcome):
  assert not g.job
  print(outcome,calls)
 if __name__=='__main__':
- for mode in ['rest','reported','unavailable']:asyncio.run(run(mode))
+ for mode in ['rest','reported','unavailable']:
+  for anonymous in [False,True]:asyncio.run(run(mode,anonymous))

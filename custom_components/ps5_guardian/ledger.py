@@ -37,7 +37,7 @@ def pause_info(d,now):
     else:
         stage="play"
     restriction=rule(d,now)
-    return dict(stage=stage,play=limit,rest=rest,left=left,playing=bool(d.get("profiles")),
+    return dict(stage=stage,play=limit,rest=rest,left=left,playing=bool(d.get("profiles")) or d.get("signal")=="unassigned",
                 seconds=max(0,ceil(rest-d.get("idle",0))) if stage=="rest" else rest,
                 restriction="" if restriction.startswith("Przerwa") else restriction)
 
@@ -62,7 +62,8 @@ def sample(data, now, power, signal, reason, restart=False, profiles=()):
             data["idle"]=0
         else:
             active = data.get("profiles", [])
-            if active:
+            playing = bool(active) or data["signal"]=="unassigned"
+            if playing:
                 counters[0] += stop - cursor
                 for index in active:
                     counters[index+1] += stop - cursor
@@ -72,7 +73,7 @@ def sample(data, now, power, signal, reason, restart=False, profiles=()):
                 data[data["signal"]] += stop - cursor
             p=data.get("plan",{})
             if breaks(p):
-                if active:
+                if playing:
                     data["idle"]=0
                     data["streak"]=data.get("streak",0)+stop-cursor
                 elif previous=="off" and data["signal"]=="off":
@@ -149,6 +150,8 @@ def balances(data, now):
 def remaining(data, now):
     left = balances(data,now)
     if data.get("mode") == "separate":
+        if data.get("signal")=="unassigned":
+            return max(left[1:])
         return min(left[i+1] for i in (data.get("profiles") or [0]))
     return left[0]
 
@@ -162,7 +165,7 @@ def rule(data, now):
     p=data.get("plan",{})
     if breaks(p) and data.get("streak",0)>=p["play"]*60:
         return f"Przerwa · jeszcze {ceil(p['rest']-data.get('idle',0)/60)} min w trybie spoczynku"
-    if data.get("profiles") and remaining(data,now) == 0:
+    if (data.get("profiles") or data.get("signal")=="unassigned") and remaining(data,now) == 0:
         return "Limit wykorzystany"
     return ""
 

@@ -42,3 +42,22 @@ class Sources(unittest.TestCase):
   self.s.attributes['control']=False
   self.assertEqual(src.available_consoles(self.states,src.core_pairs(self.entries),100),{})
   self.assertEqual(src.available_consoles(self.states,{},100),{})
+ def test_shared_unknown_player(self):
+  from datetime import datetime,timedelta
+  spec=importlib.util.spec_from_file_location("ledger",Path(__file__).parent/"custom_components/ps5_guardian/ledger.py")
+  m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+  self.s.state="offline"
+  self.s.attributes.update(profile=None,game=None,lan_title="Example",lan_id="PPSA12345")
+  signal,reason,players=self.read()
+  self.assertEqual(signal,"unassigned")
+  now=datetime(2026,1,1,12)
+  d=m.initial(now);d.update(limits=[1]*7)
+  for i in (0,30,60):
+   t=now+timedelta(seconds=i)
+   m.sample(d,t,"on",signal,reason,profiles=players)
+  self.assertEqual(d["counts"],[60,0,0])
+  self.assertTrue(m.rule(d,t))
+  d["mode"]="separate"
+  self.assertFalse(m.rule(d,t))
+  self.s.attributes.update(lan_title="YouTube")
+  self.assertEqual(self.read()[0],"idle")

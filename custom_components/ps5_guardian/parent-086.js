@@ -5,7 +5,7 @@ const duration = seconds => [Math.floor(seconds/3600), Math.floor(seconds/60)%60
 function controlView(d,elapsed,interrupted){
   const p=d.pause,rest=p?.stage==="rest",waiting=p?.stage==="wait",ready=p?.stage==="ready";
   const gap=elapsed>20||["gap","uncertain"].includes(d.signal)||p?.stage==="unknown";
-  const asleep=d.signal==="off"&&d.power==="off",awake=d.power==="on",active=["mqtt","game"].includes(d.signal);
+  const asleep=d.signal==="off"&&d.power==="off",awake=d.power==="on",active=(["mqtt","game"].includes(d.signal)||(d.signal==="unassigned"&&d.mode==="shared"));
   const exhausted=d.rule==="Limit wykorzystany"||(!d.left&&(d.mode==="shared"||active));
   const restricted=!!(d.blocked||d.rule||waiting||exhausted);
   const notice=d.notice||"",failed=/błąd|Brak potwierdzenia|Nie można potwierdzić|nadal aktywna\. /i.test(notice);
@@ -643,7 +643,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
     this.find("h1").textContent=this.page;
     this.find("section").hidden=this.page!=="Dzisiaj";
     const tasks=Object.values(d.tasks||{}), log=d.log||[];
-    const game=["mqtt","game"].includes(d.signal), state=warning?"Brak potwierdzenia":game?"Gra uruchomiona":d.power==="on"?"Brak zgłoszonej gry":"Spoczynek";
+    const game=(["mqtt","game"].includes(d.signal)||(d.signal==="unassigned"&&d.mode==="shared")), state=d.signal==="unassigned"?"Gra bez rozpoznanego profilu":warning?"Brak potwierdzenia":game?"Gra uruchomiona":d.power==="on"?"Brak zgłoszonej gry":"Spoczynek";
     const info=(label,val)=>`<div class="row"><span>${escapeText(label)}</span><b>${escapeText(val)}</b></div>`;
     const meter=(label,left,used,limit)=>{
       const percent=Math.min(100,Math.round(used*100/Math.max(1,left+used)));

@@ -173,7 +173,7 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
     const first=this.shadowRoot.querySelector(".left")
     const tick=()=>{
       const age=Math.floor((performance.now()-start)/1000)
-      const a=this.h?.states?.[this.activityId||d.activity_entity],attr=a?.attributes||{},p=d.pause
+      const a=this.h?.states?.[d.activity_entity||this.activityId],attr=a?.attributes||{},p=d.pause
       const offline=d.missing===true||age>20||p?.stage==="unknown"||attr.device_status==="offline"||["unavailable","unknown"].includes(a?.state)
       const launched=d.playing??(a?.state==="playing"&&attr.power==="AWAKE"&&attr.device_status==="online")
       const playing=launched&&!offline&&!d.blocked&&(p?.stage==="play"||!p)&&(d.playing===true||(d.mode==="shared"&&p?p.playing===true:moved))
@@ -182,7 +182,7 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
       const [state,title]=d.blocked?["blocked","Blokada na dziś"]:offline?["offline","Sprawdzam…"]:!left?["low","Koniec czasu"]:p?.stage==="rest"?["rest","Odpoczynek"]:p?.stage==="wait"?["rest","Czas na przerwę"]:launched?["playing","Uruchomiono"]:attr.power==="STANDBY"?["sleep","Spoczynek"]:attr.power==="AWAKE"?["idle","PS5 włączona"]:["idle","Plan dnia"]
       el.dataset.state=state
       if(this.statusEl.textContent!==title)this.statusEl.textContent=title
-      this.caption.textContent=age>20?"Czekam na dane Guardiana":d.blocked?"Blokada do północy":offline?"Stan PS5 niepotwierdzony":launched&&(attr.title_name||attr.game)?String(attr.title_name||attr.game):d.mode==="shared"?"Wspólny limit":"Twój limit"
+      this.caption.textContent=age>20?"Czekam na dane Guardiana":d.blocked?"Blokada do północy":offline?"Stan PS5 niepotwierdzony":launched&&(attr.title_name||attr.game||attr.lan_title)?String(attr.title_name||attr.game||attr.lan_title):d.mode==="shared"?"Wspólny limit":"Twój limit"
       this.percent.textContent=age>20?"":pct+"% zostało"
       first.textContent=age>20?"—":clock(left)
       const bar=this.shadowRoot.querySelector(".track")

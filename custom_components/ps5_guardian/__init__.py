@@ -44,11 +44,11 @@ async def async_setup_entry(hass, entry):
     hass.data[DOMAIN] = guardian
     await panel_custom.async_register_panel(
         hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Guardian",
-        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=090source", require_admin=True,
+        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=091source", require_admin=True,
     )
     await panel_custom.async_register_panel(
         hass, PATH+"-rodzic", "ps5-guardian-panel", sidebar_title=None,
-        module_url=URL+"?v=090source", require_admin=False)
+        module_url=URL+"?v=091source", require_admin=False)
     entry.async_on_unload(async_track_state_change_event(
         hass, [entry.data[k] for k in ("power", "activity")], guardian.tick))
     entry.async_on_unload(async_track_time_interval(
@@ -698,7 +698,7 @@ class Guardian(Safeguards):
                 return dict(**({"cast_view": True} if cast_view else {}),pause=pause_info(data,now),admin=user.is_admin, enabled=data["enabled"], mode=data["mode"],
                             blocked=data["block"]==data["day"], enforce=data["enforce"],
                             activity_entity=self.entry.data["activity"],
-                            playing=bool(data.get("profiles")) if not slot else 0 in data.get("profiles",[]),
+                            playing=(bool(data.get("profiles")) or data.get("signal")=="unassigned") if not slot else 0 in data.get("profiles",[]),
                             missing=data.get("signal") in ("gap","uncertain"),
                             left=balances(data,now)[slot], used=data["counts"][slot],
                             decision=data.get("decision") if data["enabled"] and not user.is_admin and data.get("decision",{}).get("day")==data["day"] else None,
