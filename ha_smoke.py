@@ -3,7 +3,7 @@ import asyncio, tempfile, shutil, subprocess,sys
 from pathlib import Path
 from homeassistant.const import __version__
 print('HA',__version__,flush=True)
-component="""import traceback
+component="""import traceback,asyncio
 from pathlib import Path
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 async def async_setup(hass,config):
@@ -23,12 +23,13 @@ async def async_setup(hass,config):
    assert entry.state.value=='loaded'
    assert not hass.data['ps5_guardian'].data['enforce']
    assert await hass.config_entries.async_unload(entry.entry_id)
-   Path(hass.config.path("passed")).touch()
+   await hass.async_add_executor_job(Path(hass.config.path("passed")).touch)
   except Exception:
    traceback.print_exc()
   finally:
    hass.async_create_task(hass.async_stop())
- hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED,run)
+ print("CI probe ready",flush=True)
+ asyncio.get_running_loop().call_later(4,lambda: hass.async_create_task(run(None)))
  return True
 """
 with tempfile.TemporaryDirectory() as temp:
@@ -39,6 +40,7 @@ with tempfile.TemporaryDirectory() as temp:
  (probe/"__init__.py").write_text(component)
  (probe/"manifest.json").write_text('{"domain":"guardianprobe","name":"CI probe","version":"1.0.0","dependencies":["frontend","panel_custom","http","websocket_api"]}')
  (root/"configuration.yaml").write_text("frontend:\nhttp:\nguardianprobe:\n")
- subprocess.run([sys.executable,"-m","homeassistant","--config",temp,"--skip-pip"],timeout=45,check=True)
+ subprocess.run([sys.executable,"-m","homeassistant","--config",temp,"--skip-pip"],cwd=temp,timeout=45,check=True)
  assert (root/"passed").exists()
+
 
