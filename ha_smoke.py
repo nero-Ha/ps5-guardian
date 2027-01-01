@@ -1,18 +1,13 @@
-"""Run in an isolated HA container. No external device calls."""
-import asyncio, tempfile, shutil
+"""Run only in the disposable CI container."""
+import asyncio, tempfile, shutil, subprocess,sys
 from pathlib import Path
-from homeassistant.core import HomeAssistant
-from homeassistant import loader, setup, config_entries
 from homeassistant.const import __version__
-
-async def main():
- print('HA',__version__,flush=True)
- with tempfile.TemporaryDirectory() as temp:
-  shutil.copytree('custom_components',Path(temp)/'custom_components')
-  hass=HomeAssistant(temp)
-  loader.async_setup(hass)
-  hass.config_entries=config_entries.ConfigEntries(hass,{})
-  await hass.config_entries.async_initialize()
+print('HA',__version__,flush=True)
+component="""import traceback
+from pathlib import Path
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+async def async_setup(hass,config):
+ async def run(event):
   try:
    flow=hass.config_entries.flow
    result=await flow.async_init('ps5_guardian',context={'source':'user'})
@@ -28,6 +23,21 @@ async def main():
    assert entry.state.value=='loaded'
    assert not hass.data['ps5_guardian'].data['enforce']
    assert await hass.config_entries.async_unload(entry.entry_id)
+   Path(hass.config.path("passed")).touch()
+  except Exception:
+   traceback.print_exc()
   finally:
-   await hass.async_stop(force=True)
-if __name__=='__main__':asyncio.run(main())
+   await hass.async_stop()
+ hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED,run)
+ return True
+"""
+with tempfile.TemporaryDirectory() as temp:
+ root=Path(temp)
+ shutil.copytree("custom_components",root/"custom_components")
+ probe=root/"custom_components"/"guardianprobe"
+ probe.mkdir()
+ (probe/"__init__.py").write_text(component)
+ (probe/"manifest.json").write_text('{"domain":"guardianprobe","name":"CI probe","version":"1.0.0","dependencies":["frontend","panel_custom","http","websocket_api"]}')
+ (root/"configuration.yaml").write_text("frontend:\nhttp:\npanel_custom: []\nguardianprobe:\n")
+ subprocess.run([sys.executable,"-m","homeassistant","--config",temp,"--skip-pip"],timeout=110,check=True)
+ assert (root/"passed").exists()
