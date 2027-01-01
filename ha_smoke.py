@@ -27,7 +27,7 @@ async def async_setup(hass,config):
   except Exception:
    traceback.print_exc()
   finally:
-   await hass.async_stop()
+   hass.async_create_task(hass.async_stop())
  hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED,run)
  return True
 """
@@ -38,6 +38,7 @@ with tempfile.TemporaryDirectory() as temp:
  probe.mkdir()
  (probe/"__init__.py").write_text(component)
  (probe/"manifest.json").write_text('{"domain":"guardianprobe","name":"CI probe","version":"1.0.0","dependencies":["frontend","panel_custom","http","websocket_api"]}')
- (root/"configuration.yaml").write_text("frontend:\nhttp:\npanel_custom: []\nguardianprobe:\n")
- subprocess.run([sys.executable,"-m","homeassistant","--config",temp,"--skip-pip"],timeout=110,check=True)
+ (root/"configuration.yaml").write_text("frontend:\nhttp:\nguardianprobe:\n")
+ subprocess.run([sys.executable,"-m","homeassistant","--config",temp,"--skip-pip"],timeout=45,check=True)
  assert (root/"passed").exists()
+
