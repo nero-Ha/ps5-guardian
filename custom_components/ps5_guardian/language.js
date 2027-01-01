@@ -80,6 +80,46 @@ Szukaj · PS5 Junior|Search · PS5 Junior
 Wybierz konto HA|Choose HA account
 Na pulpicie dziecka wybierz edycję i dodaj kartę. Wyszukaj PS5 Junior, wybierz jeden z trzech wyglądów i zapisz.|Edit your child’s dashboard. Add a card, search for PS5 Junior, choose a layout and save.
 Wybierz login dziecka. Google Hub korzysta z niego przez wspólne konto Cast. Zapisz ustawienia.|Choose the child’s login. Google Hub uses the shared Cast account. Save your settings.
+Połącz telefon z domowym Wi-Fi. Jeśli Home Assistant poprosi o logowanie, użyj własnego konta. Jeśli zobaczysz ostrzeżenie o certyfikacie, nie wpisuj danych.|Connect to home Wi-Fi and sign in with your HA account. Never enter credentials if you see a certificate warning.
+Tylko na prywatnym urządzeniu. Po wylogowaniu z HA podaj kod ponownie.|Private devices only. Enter the code again after signing out of HA.
+Kontrola co 30 s · kopia lokalna co 5 min. Alerty znajdziesz w powiadomieniach HA.|Checks every 30 seconds and local backups every 5 minutes. See HA notifications for alerts.
+Zmiana karty blokuje panel od razu. Odświeżanie danych nie wydłuża sesji.|Switching tabs locks the panel. Refreshing data does not extend your session.
+Najpierw włącz Authenticator poniżej. Przy następnym logowaniu zaznacz „Zapamiętaj to urządzenie”.|Enable Authenticator below and select Trust this device at your next sign-in.
+Brak zaufanych urządzeń. Na prywatnym urządzeniu zaznacz tę opcję podczas logowania z 2FA.|No trusted devices. To trust a private device, select this option during 2FA sign-in.
+Dostęp dla innej osoby zmienisz w Ustawieniach, w sekcji Rodzina.|Manage other people’s access in Settings → Family.
+Dodaj klucz ręcznie w aplikacji jako PS5 Guardian. Wybierz kod czasowy. Nie udostępniaj klucza.|Add the key manually as PS5 Guardian in your authenticator. Choose time-based codes. Keep the key private.
+Jednorazowo zastąpi kod z aplikacji. Przechowuj go poza HA. Przy logowaniu poczekaj na kolejny kod z aplikacji.|This code replaces one app code once. Store it outside HA. Wait for the next app code before signing in.
+Dostęp przez konto Home Assistant. Na współdzielonym urządzeniu wyloguj się z HA po zakończeniu.|Access through Home Assistant. Sign out of HA after use on a shared device.
+Liczymy czas, gdy dodatek zgłasza tytuł i jeden rozpoznany profil. Jeśli MQTT nie odróżnia gry od menu, pauzy lub filmu, ten czas też może się wliczać. Profil nie potwierdza, kto trzyma kontroler.|Tracking uses reported activity. Menus, paused games or videos may count if MQTT cannot distinguish them. A profile does not identify the person playing.
+Mediana z dni bez braków i niepewnej aktywności. Nie zmienia limitów.|Median of days with complete and reliable readings. Does not change limits.
+Takie same godziny pozwalają grać przez całą dobę. Poza wybranym przedziałem Guardian usypia całą konsolę, także podczas oglądania filmów, jeśli włączysz wykonywanie zasad.|Matching times allow all-day play. Outside these hours enforcement puts the console into rest mode, including during video playback.
+Oba profile mają wspólną przerwę. Odliczanie zaczyna się po potwierdzeniu spoczynku PS5. Pauza w grze się nie liczy. Zmiany zatwierdź przyciskiem „Zapisz ustawienia”.|Breaks apply to both profiles. The countdown starts when rest mode is confirmed. Pausing a game does not count. Save to apply.
+Plan zastępuje godziny i limit obu profili do końca wybranego dnia. Wyczyść obie daty, żeby go wyłączyć.|Overrides both profiles through the last selected day. Clear both dates to disable.
+Wybierz telefon dziecka. Lista zawiera też telefony innych domowników.|Choose your child’s phone. Other household phones are also listed.
+Zmiana konta dotyczy całego Juniora. Sprawdź zadania i wybierz ponownie urządzenia przed zapisem.|Changing the account affects all of Junior. Review tasks and select devices again.
+Telefon decyduje o dźwięku i widoczności na blokadzie. Tryb dyskretny ukrywa szczegóły wiadomości.|Your phone controls sound and lock-screen visibility. Private mode hides message details.
+Wybór urządzenia kieruje wiadomość na ten ekran niezależnie od zalogowanego konta. Działa przy otwartym HA. Nie zastępuje powiadomienia na telefonie.|Messages go to this screen regardless of who is signed in.
+Piper mówi raz, bez nazwy zadania. Pomija muzykę. Na Hubie może przerwać obraz. Wybierz odtwarzacz obsługujący mowę z HA.|Piper speaks once without naming the task. Skips music playback. Voice can interrupt the Hub display. Choose a player supporting HA speech.
+Tu przychodzą zgłoszenia wykonania i prośby o dodatkowe minuty.|Completed tasks and requests for extra time arrive here.
+Po odblokowaniu telefonu uprawniony rodzic może przyznać minuty bez PIN-u lub odesłać zadanie do poprawy. Przyciski wygasają po 30 min, o północy, po zapisie ustawień lub restarcie. Prośby o czas bez zadania rozpatrujesz w panelu.|An authorised parent can award minutes or return a task after unlocking the phone without entering a PIN. Buttons expire after 30 minutes, at midnight, on settings changes or after restarting. Review separate time requests in the panel.
+Przykład po przytrzymaniu powiadomienia. Wygląd zależy od iOS.|Touch and hold the notification for a preview. Appearance varies by iOS version.
+Prośby i nagrody korzystają z tego samego dziennego limitu. Dziecko może wysłać jedną prośbę naraz, co 5 minut.|Requests and rewards share a daily allowance. Only one pending request is allowed, at least five minutes apart.
+Minuty zostaną doliczone po Twoim zatwierdzeniu w zakładce Zadania.|Minutes are awarded when you approve the task under Tasks.
+Wybierz konto w Junior, włącz zadania i zapisz ustawienia. Tutaj pojawi się formularz nowego zadania.|Choose an account under Junior, enable tasks and save. The new task form will appear here.
+Kto poza Tobą ma dostać pełny panel Guardiana jako administrator HA?|Which other HA administrators should have full Guardian access?
+Nowy administrator czeka na Twoją zgodę. Zaznaczasz go poniżej.|New administrators need your approval. Select them below.
+Każdy obecny i przyszły administrator HA dostaje dostęp bez Twojej dodatkowej zgody.|All current and future HA administrators receive access automatically.
+Jesteś jedynym administratorem HA. Nowe konta administratorów pojawią się tutaj.|You are the only HA administrator. New administrators will appear here.
+Może zmieniać zasady gry, przyznawać czas, zatwierdzać zadania i usypiać PS5. Nadal potrzebuje hasła Guardiana i PIN-u do zmian. Tylko Ty zarządzasz dostępem. Konto dziecka jest wykluczone.|Administrators can change rules, award minutes, approve tasks and put PS5 to rest. Guardian authentication still applies. Only the owner manages access. The child account is excluded.
+Do rozpatrywania próśb o czas zaznacz „Zatwierdzanie zadań” i „Dodatkowe minuty”. Każdy rodzic widzi stan PS5 i pozostały czas.|To review time requests select both Approve tasks and Extra minutes.
+Jak zdobyć minuty?|How to earn minutes
+Dziś obowiązuje blokada. Nowy dzień zaczyna się o północy.|Blocked today. A new day starts at midnight.
+Wyślij do sprawdzenia rodzicowi.|Send to your parent for review.
+Prośba wysłana · czekam na decyzję rodzica|Request sent · waiting for your parent
+Poproś o dodatkowy czas|Ask for extra time
+Brak dostępnych minut nagrody|No reward minutes left
+Sprawdź połączenie|Check connection
+Prośba wysłana · czekam na rodzica|Request sent · waiting for your parent
 Kontrola rodzicielska|Parental control
 Zablokowano|Locked
 Zablokuj|Lock
