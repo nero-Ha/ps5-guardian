@@ -25,7 +25,10 @@ async def async_setup(hass,config):
     result=await flow.async_configure(result['flow_id'],values)
     print(result['type'],result.get('step_id'),result.get('errors'),flush=True)
    assert result['type']=='abort' and not entry.data['setup_pending']
-   await hass.async_block_till_done()
+   for _ in range(100):
+    if entry.state.value=='loaded' and 'ps5_guardian' in hass.data:
+     break
+    await asyncio.sleep(0.1)
    print('Entry',entry.state,flush=True)
    assert entry.state.value=='loaded'
    assert not hass.data['ps5_guardian'].data['enforce']
@@ -33,6 +36,8 @@ async def async_setup(hass,config):
    await hass.async_add_executor_job(Path(hass.config.path("passed")).touch)
   except Exception:
    traceback.print_exc()
+   for line in traceback.format_exc().splitlines()[-6:]:
+    print("::error::"+line,flush=True)
   finally:
    hass.async_create_task(hass.async_stop())
  print("CI probe ready",flush=True)
