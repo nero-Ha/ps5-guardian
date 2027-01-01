@@ -108,6 +108,37 @@ class GuardianTimeCard extends HTMLElement {
 @media(prefers-reduced-motion:no-preference){.hubBody{animation:hubEnter .28s ease-out}@keyframes hubEnter{from{opacity:.45;transform:translateY(4px)}}}
 ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{order:-3}.hub output{order:-1}.hub .hubBody{min-height:58px}.hub.priority .hubBody{background:linear-gradient(112deg,#462e74,#154455);border:1px solid #ad96ff;border-radius:14px;padding:7px 9px;margin-top:5px}.hub.priority .brief b{color:#ffdf8c}.hub .hubNav{margin-top:5px}.hub .brief button{background:linear-gradient(135deg,#92ffd7,#6ae2ff);color:#06253c}
 @media(prefers-reduced-motion:no-preference){.hub.priority .brief button{animation:notifyHub 2.4s ease-in-out infinite}@keyframes notifyHub{50%{box-shadow:0 0 13px #85ffdb77}}}
+ha-card[data-layout=orbit],ha-card[data-layout=pulse]{
+  --accent:#52f6ce;--halo:#124f54;--base:#061b28;
+  background:radial-gradient(ellipse at 90% 0,var(--halo),transparent 75%),var(--base)}
+ha-card[data-layout=pulse]{--accent:#ffc074;--halo:#742255;--base:#24142f}
+ha-card[data-layout] .meters strong{font-variant-numeric:tabular-nums}
+ha-card:not([data-layout=space]) .sky{display:none}
+ha-card[data-layout] .track i{background:linear-gradient(90deg,#817bfa,var(--accent,#63eeff))}
+ha-card[data-layout=orbit] .meters{display:flex;align-items:center;justify-content:space-evenly;gap:12px}
+ha-card[data-layout=orbit] .meters>div:first-child{display:grid;order:2;text-align:left}
+ha-card[data-layout=orbit] .meters>div:last-child{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;isolation:isolate;flex:none;width:clamp(112px,41cqw,175px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--remaining,0%),#ffffff1c 0);box-shadow:0 0 28px #23ebba1a}
+ha-card[data-layout=orbit] .meters>div:last-child:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--base);z-index:-1}
+ha-card[data-layout=orbit] .meters .left{font-size:clamp(17px,6cqw,30px);color:var(--accent);letter-spacing:-.5px}
+ha-card[data-layout=orbit] .meters small{font-size:11px;letter-spacing:0}
+ha-card[data-layout=orbit] .meters>div:first-child strong{font-size:clamp(15px,5cqw,23px)}
+ha-card[data-layout=orbit].hub .meters>div:last-child{width:112px}
+ha-card[data-layout=orbit].hub .left{font-size:18px}
+ha-card[data-layout=pulse] .meters{display:flex;flex-direction:column-reverse;align-items:stretch;gap:5px}
+ha-card[data-layout=pulse] .meters>div:first-child{display:flex;align-items:center;justify-content:space-between;order:0}
+ha-card[data-layout=pulse] .meters>div:first-child strong{font-size:16px}
+ha-card[data-layout=pulse] .meters>div:last-child{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;text-align:left}
+ha-card[data-layout=pulse] .meters .left{font-size:clamp(27px,10cqw,48px);color:var(--accent)}
+ha-card[data-layout=pulse] .track{height:10px;mask:repeating-linear-gradient(90deg,#000 0 4%,transparent 4% 5%)}
+ha-card[data-layout=pulse].hub .meters .left{font-size:28px}
+ha-card[data-layout][data-theme=city]{--accent:#ffbaf0;--halo:#83235f;--base:#20173a}
+ha-card[data-layout][data-theme=field]{--accent:#aeef81;--halo:#266442;--base:#071d27}
+ha-card[data-layout][data-theme=arena]{--accent:#ffcb87;--halo:#74322d;--base:#221724}
+ha-card[data-layout][data-theme=blocks]{--accent:#9cdeff;--halo:#294a94;--base:#111838}
+ha-card[data-theme]:not([data-theme=""]){background:radial-gradient(ellipse at 85% 0,var(--halo),transparent 80%),var(--base)}
+ha-card button[data-id]:enabled{background:#6be6bd;color:#082b22;border:1px solid #a1ffdf}
+ha-card button[data-min]:enabled{background:#164477;color:#dbeeff;border:1px solid #589bdd}
+ha-card button:disabled{opacity:.6}
 </style><ha-card>
     <div class="sky" aria-hidden="true"><svg viewBox="0 0 170 110">
     <defs><radialGradient id="planet" cx=".3" cy=".2" r=".8"><stop stop-color="#ffd3ff"/><stop offset=".38" stop-color="#bb78fc"/><stop offset="1" stop-color="#391989"/></radialGradient>
@@ -148,7 +179,11 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
       else if(b.dataset.min){this.msg.textContent="Wysyłanie…";this.sync("extra",{minutes:Number(b.dataset.min)})}
     }
   }
-  setConfig(config={}){this.activityId=config.activity_entity||""}
+  static getStubConfig(){return {}}
+  setConfig(config={}){
+    this.activityId=config.activity_entity||""
+    this.shadowRoot.querySelector("ha-card").dataset.layout=this.constructor.layout||"space"
+  }
   getCardSize(){return 6}
   set hass(h){
     const changed=this.h?.user?.id!==h.user?.id
@@ -160,6 +195,9 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
     this.headJob=null;this.hubPage=null;this.hubRender=null;this.turnPage=null;this.lastDecision=null;this.hubData=null;this.previousClock=null;this.pending=false;clearInterval(this.clockJob)
     this.showBreak(null);this.reward.replaceChildren();this.last="";this.main.textContent="";this.msg.textContent=""
     for(const el of this.shadowRoot.querySelectorAll("strong"))el.textContent="—"
+    const tile=this.shadowRoot.querySelector("ha-card")
+    tile.dataset.theme=""
+    tile.style.setProperty("--remaining","0%")
     this.shadowRoot.querySelector(".track i").style.width="0%"
   }
   showClock(d){
@@ -181,6 +219,10 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
       const pct=Math.round(100*left/Math.max(1,d.used+d.left))
       const [state,title]=d.blocked?["blocked","Blokada na dziś"]:offline?["offline","Sprawdzam…"]:!left?["low","Koniec czasu"]:p?.stage==="rest"?["rest","Odpoczynek"]:p?.stage==="wait"?["rest","Czas na przerwę"]:launched?["playing","Uruchomiono"]:attr.power==="STANDBY"?["sleep","Spoczynek"]:attr.power==="AWAKE"?["idle","PS5 włączona"]:["idle","Plan dnia"]
       el.dataset.state=state
+      const game=launched&&!offline&&!d.blocked?String(attr.title_name||attr.game||attr.lan_title||""):""
+      el.dataset.theme=/grand theft auto|gta/i.test(game)?"city":/fifa|ea sports fc|rocket league/i.test(game)?"field":/warzone|call of duty/i.test(game)?"arena":/roblox|minecraft/i.test(game)?"blocks":""
+      el.style.setProperty("--remaining",offline?"0%":pct+"%")
+      this.shadowRoot.querySelector(".meters strong").textContent=age>20?"—":clock(Math.floor(d.used)+(playing?age:0))
       if(this.statusEl.textContent!==title)this.statusEl.textContent=title
       this.caption.textContent=age>20?"Czekam na dane Guardiana":d.blocked?"Blokada do północy":offline?"Stan PS5 niepotwierdzony":launched&&(attr.title_name||attr.game||attr.lan_title)?String(attr.title_name||attr.game||attr.lan_title):d.mode==="shared"?"Wspólny limit":"Twój limit"
       this.percent.textContent=age>20?"":pct+"% zostało"
@@ -324,4 +366,12 @@ ha-card.hub{display:flex;flex-direction:column}.hub main{order:-2}.hub header{or
     }finally{this.busy=false;if(this.isConnected&&this.h?.user?.id!==user)this.sync()}
   }
 }
-if(!customElements.get("guardian-time-card"))customElements.define("guardian-time-card",GuardianTimeCard)
+window.customCards=window.customCards||[]
+for(const [type,layout,label,description] of [
+  ["guardian-time-card","space","Kosmos","Klasyczna karta z animowaną rakietą."],
+  ["guardian-orbit-card","orbit","Orbita","Pierścień pokazuje, ile czasu zostało."],
+  ["guardian-pulse-card","pulse","Puls","Duże cyfry i pasek z segmentami."]
+]){
+  if(!customElements.get(type))customElements.define(type,class extends GuardianTimeCard {static layout=layout})
+  if(!window.customCards.some(c=>c.type===type))window.customCards.push({type,name:"PS5 Junior · "+label,description,preview:true})
+}

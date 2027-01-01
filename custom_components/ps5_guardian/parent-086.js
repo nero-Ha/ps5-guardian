@@ -241,6 +241,16 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
 #settings #jrNotify{background:#402e62;color:#eddbff;border:1px solid #a883ef}
 #settings #rewardAccess #presets .active{background:#ffd37d;color:#241903}
 @media(max-width:470px){#guideMenu button[data-area=family]{grid-column:1/-1}}
+#settings #juniorAccess details{margin:10px 0;padding:12px;background:#101b30;border-radius:14px}
+#settings #juniorAccess summary{cursor:pointer;color:#b9ddff;font-weight:650}
+.jrSamples{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin:12px 0}
+.jrSamples span{background:#382960;border-radius:12px;padding:10px 2px;font-size:13px;color:white}
+.jrSamples b{display:block;margin-top:5px;color:#bbe3ff}
+.jrSamples span:nth-child(2){background:#104549}.jrSamples span:last-child{background:#5b2344}
+#settings #jrDemo,#settings #jrNotify,#settings #jrAccount,#settings #jrTasks,#settings #routeUser,button[data-go]{background:#153b67;color:#c5e8ff;border:1px solid #438ed2}
+#settings footer button.primary,#tasks button[data-action=approve],button[data-action=unlock]{background:#6be6bd;color:#062f25;border:1px solid #7ff3cf}
+#tasks button[data-action=remove_task],#tasks button[data-action=reject],.playTools button[data-action=today]{background:#502034;color:#ffd6dd;border:1px solid #c65775}
+#settings footer button:disabled{opacity:.48}
 </style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
       <div role="alert" id="error"></div><div id="taskAlert" role="status"></div><section></section><div id="body"></div></main>`;
     this.find = selector => this.shadowRoot.querySelector(selector);
@@ -825,14 +835,21 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         <p id="enforceHelp"></p></div>
         <div class="group" id="juniorAccess">
           <div class="top"><h2>Karta Junior</h2><strong id="juniorState" role="status"></strong></div>
-          <p>Wybierz konto dziecka w Home Assistant. Po zapisaniu na karcie Junior pojawi się czas gry i przerwy, nawet gdy zadania są wyłączone.</p>
+          <p>Wybierz konto do podglądu czasu i przerw. Dostęp obejmuje też wspólne ekrany Cast z kartą Junior.</p>
             <label>Login w Home Assistant<select name="child"><option value="">Bez dostępu do Junior</option>
             ${Object.entries(d.users).map(([id,name])=>`<option value="${id}" ${id===d.child?"selected":""}>${escapeText(name)}</option>`).join("")}</select></label>
-          <div class="jrGrid">
+          <details class="jrGuide"><summary>Jak dodać kartę Junior?</summary>
+            <p>${d.cards_status==="ready"?"Karty są zarejestrowane. Odśwież pulpit.":"Dodaj moduł w zasobach pulpitu, jeśli brakuje kart."}</p>
+            <p>Edytuj pulpit → Dodaj kartę → wpisz <b>PS5 Junior</b>. Wybierz wygląd i zapisz.</p>
+            <div class="jrSamples" aria-label="Przykładowe wyglądy"><span>Kosmos<b>✦ 42 min</b></span><span>Orbita<b>◔ 70%</b></span><span>Puls<b>▰▰▰▱</b></span></div>
+            <button type="button" id="jrDemo">▷ Pokaż krok po kroku</button>
+            ${d.cards_status==="ready"?"":'<code style="overflow-wrap:anywhere">/ps5_guardian_static/guardian-time-card.js?v=096</code>'}
+          </details>
+          <details class="jrAccessInfo"><summary>Telefon i Google Hub</summary><div class="jrGrid">
             <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><b>Telefon dziecka</b><strong id="jrPhone"></strong><p>Na telefonie otwórz pulpit z kartą Junior na tym samym koncie.</p></div>
             <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M9 17l-2 4h10l-2-4M11 14h2"/></svg><b>Google Nest Hub</b><strong id="jrHub"></strong><p>Home Assistant Cast używa wspólnego konta. Wszystkie ekrany Cast z kartą Junior mogą zobaczyć dane i zgłaszać zadania lub prosić o czas, gdy zadania są włączone.</p></div>
           </div>
-          <p id="jrWarning" hidden></p>
+          </details><p id="jrWarning" hidden></p>
           <button type="button" id="jrTasks">Zadania i nagrody →</button>
           <button type="button" id="jrNotify">Powiadomienia →</button>
         </div>
@@ -1118,6 +1135,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       [fields.breaks.closest(".breakBox"),"Przerwy","Włącz i wpisz np. 60 i 10. Po godzinie gry dziecko zobaczy prośbę o uśpienie PS5. Odliczanie ruszy w spoczynku."],
       [fields.enforce.closest("label"),"Usypianie","Włącz, jeśli Guardian ma sam usypiać PS5. Wyłącz, aby tylko obserwować."],
       [this.find("#juniorAccess"),"Junior","Wybierz login dziecka. Google Hub korzysta z niego przez wspólne konto Cast. Zapisz ustawienia."],
+      [this.find(".jrGuide"),"Karty Junior","Na pulpicie dziecka wybierz edycję i dodaj kartę. Wyszukaj PS5 Junior, wybierz jeden z trzech wyglądów i zapisz."],
       [fields.enabled.closest(".group"),"Nagrody","Włącz zadania i wybierz dzienny limit nagród. Zapisz ustawienia, potem wyślij zadanie. Minuty przyznaje rodzic."],
       [fields.parent_phone?.closest(".group"),"Telefon","Wybierz odbiorcę. Włącz decyzje z telefonu, aby zatwierdzać zadania bez otwierania panelu."],
       [this.find("#family"),"Dodaj rodzica","Zobacz, jak przyznać dostęp tylko do zadań. Pokaz nie zmienia uprawnień."],
@@ -1132,6 +1150,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
          "Plan tygodnia":["Plan tygodnia","Poniedziałek · 60 min","Wtorek · 90 min"],
          Przerwy:["Obowiązkowe przerwy","Gra · 60 min","Odpoczynek · 10 min"],
          Usypianie:["Po limicie","Usypiaj PS5","Tryb obserwacji"],
+         "Karty Junior":["Edytuj pulpit","＋ Dodaj kartę","Szukaj · PS5 Junior"],
          Junior:["Junior","Wybierz konto HA","Zapisz ustawienia"],
          Nagrody:["Zadania","Włącz zadania","Nagroda · 15 min"],
          Telefon:["Powiadomienia","Telefon rodzica","Decyzje z telefonu"],
@@ -1220,6 +1239,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         dlg.showModal()
       };
       tour.querySelector("button").onclick=()=>guide(0);
+      this.find("#jrDemo").onclick=()=>guide(tips.findIndex(t=>t[1]==="Karty Junior"));
       if(this.find("#policyHelp"))this.find("#policyHelp").onclick=()=>guide(tips.findIndex(t=>t[1]==="Dostęp"));
       if(this.find("#familyHelp"))this.find("#familyHelp").onclick=()=>guide(tips.findIndex(t=>t[1]==="Dodaj rodzica"));
       togglePhone();

@@ -17,6 +17,10 @@ async def async_setup(hass,config):
    entry=result['result']
    assert entry.state.value=='loaded' and entry.data['setup_pending']
    assert 'ps5_guardian' not in hass.data
+   from homeassistant.components.lovelace.const import LOVELACE_DATA
+   def junior_resources():
+    return [r for r in hass.data[LOVELACE_DATA].resources.async_items() if 'guardian-time-card.js' in r['url']]
+   assert len(junior_resources())==1 and junior_resources()[0]['type']=='module'
    result=await flow.async_init('ps5_guardian',context={'source':'reconfigure','entry_id':entry.entry_id})
    assert result['step_id']=='missing_core'
    hass.states.async_set('switch.demo','off')
@@ -31,6 +35,7 @@ async def async_setup(hass,config):
     await asyncio.sleep(0.1)
    print('Entry',entry.state,flush=True)
    assert entry.state.value=='loaded'
+   assert len(junior_resources())==1
    assert not hass.data['ps5_guardian'].data['enforce']
    assert await hass.config_entries.async_unload(entry.entry_id)
    await hass.async_add_executor_job(Path(hass.config.path("passed")).touch)

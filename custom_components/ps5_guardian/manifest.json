@@ -1,13 +1,14 @@
 {
   "domain": "ps5_guardian",
   "name": "PS5 Parental Control",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "config_flow": true,
   "dependencies": [
     "frontend",
     "panel_custom",
     "websocket_api",
-    "http"
+    "http",
+    "lovelace"
   ],
   "requirements": [
     "pyotp==2.9.0"

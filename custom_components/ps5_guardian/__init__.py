@@ -39,6 +39,8 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    from .cards import register_cards
+    cards_status = await register_cards(hass)
     if entry.data.get("setup_pending"):
         await panel_custom.async_register_panel(
             hass, PATH, "ps5-guardian-setup", sidebar_title="PS5 Parental Control",
@@ -46,16 +48,17 @@ async def async_setup_entry(hass, entry):
             module_url="/ps5_guardian_static/setup.js?v=093")
         return True
     guardian = Guardian(hass, entry)
+    guardian.cards_status = cards_status
     await guardian.start()
     entry.async_on_unload(hass.bus.async_listen("mobile_app_notification_action",guardian.on_phone))
     hass.data[DOMAIN] = guardian
     await panel_custom.async_register_panel(
         hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Parental Control",
-        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=095junior", require_admin=True,
+        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=096cards", require_admin=True,
     )
     await panel_custom.async_register_panel(
         hass, PATH+"-rodzic", "ps5-guardian-panel", sidebar_title=None,
-        module_url=URL+"?v=095junior", require_admin=False)
+        module_url=URL+"?v=096cards", require_admin=False)
     entry.async_on_unload(async_track_state_change_event(
         hass, [entry.data[k] for k in ("power", "activity")], guardian.tick))
     entry.async_on_unload(async_track_time_interval(
@@ -742,7 +745,7 @@ class Guardian(Safeguards):
                     result["eligible"]=await self.eligible_parents()
                     result["all_parents"]="parents" not in data
                     result["parents"]=data.get("parents",list(result["eligible"]))
-                result.update(junior_devices=self.junior_devices(),junior_screen=data.get("junior_screen",""),
+                result.update(cards_status=self.cards_status,junior_devices=self.junior_devices(),junior_screen=data.get("junior_screen",""),
                               junior_speaker=data.get("junior_speaker",""),
                               junior_style=data.get("junior_style","mission"),junior_sound=data.get("junior_sound","normal"))
                 result.update(junior_browser=data.get("junior_browser",True),junior_voice=data.get("junior_voice",True),pause=pause_info(data,now),phone_decisions=data.get("phone_decisions",False),phones=self.phones(),parent_phone=data.get("parent_phone",""),child_phone=data.get("child_phone",""))
