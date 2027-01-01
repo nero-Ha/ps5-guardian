@@ -2,6 +2,16 @@ const escapeText = value => String(value).replaceAll("&", "&amp;").replaceAll("<
 const duration = seconds => [Math.floor(seconds/3600), Math.floor(seconds/60)%60, Math.floor(seconds)%60]
   .map(n => String(n).padStart(2,"0")).join(":");
 
+function liveTimes(d,elapsed){
+  const stale=elapsed>20;
+  const seconds=Math.max(0,Math.min(20,elapsed));
+  const slots=d.playing_slots||[];
+  const running=d.power==="on" && (["game","mqtt"].includes(d.signal) && slots.length>0 || d.signal==="unassigned");
+  const counts=d.counts.map((used,i)=>Math.floor(used+(running&&(i===0||slots.includes(i-1))?seconds:0)));
+  const left=d.balances.map((balance,i)=>Math.max(0,balance-(counts[i]-Math.floor(d.counts[i]))));
+  return {counts,left,stale};
+}
+
 function controlView(d,elapsed,interrupted){
   const p=d.pause,rest=p?.stage==="rest",waiting=p?.stage==="wait",ready=p?.stage==="ready";
   const gap=elapsed>20||["gap","uncertain"].includes(d.signal)||p?.stage==="unknown";
@@ -206,7 +216,7 @@ main.open aside nav button[data-page].active{background:linear-gradient(125deg,#
 main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#155358;box-shadow:inset 0 -3px #64f7cf}
 #guideMenu button{overflow-wrap:anywhere;min-width:0}
 @media(max-width:760px){main.open aside nav{grid-template-columns:repeat(6,minmax(0,1fr))}main.open aside nav button[data-page]{grid-column:span 2;font-size:13px;min-height:47px}main.open aside nav button[data-page]:nth-child(n+4){grid-column:span 3}main.open aside nav button[data-page]:before{font-size:16px}}
-</style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Guardian</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
+</style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
       <div role="alert" id="error"></div><div id="taskAlert" role="status"></div><section></section><div id="body"></div></main>`;
     this.find = selector => this.shadowRoot.querySelector(selector);
     this.find("header button").onclick = () => this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true}));
@@ -483,6 +493,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       const data = await this.home.callWS({type:"ps5_guardian/request",session,action,args,pin,current_otp});
       if(this.token!==session)return;
       const refresh = !this.data || action !== "read" || this.data.admin !== data.admin;
+      this.receivedAt=performance.now();
       this.data = data;
       if(action==="add")this.page="Dzisiaj";
       this.render(refresh);
@@ -686,9 +697,24 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       const row = (title,value)=>`<div class="row"><span>${title}</span><b>${escapeText(value)}</b></div>`;
       const monitor=this.find("#controlPS");
       if(monitor?.querySelector&&monitor.isConnected){
-        const start=performance.now();
+        const start=this.receivedAt??performance.now();
+        const meters=Array.from(this.shadowRoot.querySelectorAll("section .meter"));
+        const used=this.find("section .stats b"),badge=this.find("section .pill");
         const draw=()=>{
-          const html=controlView(d,Math.floor((performance.now()-start)/1000),this.earlyWake);
+          const elapsed=(performance.now()-start)/1000;
+          const live=liveTimes(d,elapsed);
+          if(live.stale){badge.textContent="Brak aktualnych danych";badge.classList.remove("live")}
+          used.textContent=duration(live.counts[0]);
+          meters.forEach((meter,i)=>{
+            const k=shared?0:i+1, left=live.left[k], played=live.counts[k];
+            meter.querySelector("strong").textContent=duration(left);
+            const dial=meter.querySelector(".dial");
+            const pct=Math.min(100,Math.round(played*100/Math.max(1,played+left)));
+            dial.style.setProperty("--fill",pct+"%");
+            dial.style.setProperty("--ink",pct>=90?"#ff8b9b":"#86a8ff");
+            dial.querySelector("b").textContent=pct+"%";
+          });
+          const html=controlView(d,Math.floor(elapsed),this.earlyWake);
           if(monitor._previous!==html){const open=monitor.querySelector("details")?.open;monitor.innerHTML=html;if(open&&monitor.querySelector("details"))monitor.querySelector("details").open=true;monitor.dataset.tone=monitor.querySelector("[data-tone]").dataset.tone;monitor._previous=html}
         };
         draw();this.controlJob=setInterval(draw,1000)
@@ -826,7 +852,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           ${pickJunior("junior_style","Gotowy tekst",{mission:"Misja · zachęta i nagroda",short:"Krótki · zadanie i minuty",private:"Dyskretny · bez treści i minut"})}
           ${pickJunior("junior_sound","Sposób dostarczenia",{normal:"Standardowy · dźwięk telefonu",quiet:"Cichy · bez dźwięku"})}
           <small>Telefon decyduje o dźwięku i widoczności na blokadzie. Tryb dyskretny ukrywa szczegóły wiadomości.</small>
-          <div class="sample"><b>PS5 Guardian · przykład</b><span id="juniorExample"></span></div>
+          <div class="sample"><b>PS5 Parental Control · przykład</b><span id="juniorExample"></span></div>
           <small id="juniorDestination"></small></div>
           <div class="notifyRoute" style="--accent:#d1a4ff"><h3>02 · Ekran</h3>
           <label>Pokazuj przez 20 sekund<input type="checkbox" name="junior_browser" ${d.junior_browser?"checked":""}></label>
@@ -840,7 +866,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           ${d.phone_locked?"<p>2FA aktywne · przyciski decyzji są wstrzymane dla wszystkich. Użyj panelu.</p>":""}
           <label>Decyzje z powiadomienia<input type="checkbox" name="phone_decisions" ${d.phone_decisions?"checked":""}></label>
           <small>Po odblokowaniu telefonu uprawniony rodzic może przyznać minuty bez PIN-u lub odesłać zadanie do poprawy. Przyciski wygasają po 30 min, o północy, po zapisie ustawień lub restarcie. Prośby o czas bez zadania rozpatrujesz w panelu.</small>
-          <details><summary>Podgląd na iPhonie</summary><article style="background:linear-gradient(145deg,#38466b,#202535)"><small>HOME ASSISTANT · teraz</small><h2>PS5 Guardian</h2><b>Zadanie do zatwierdzenia</b><p>🏆 Sprzątanie pokoju · +15 min</p><div class="row">✓ Przyznaj 15 min</div><div class="row">↩ Do poprawy</div></article><small>Przykład po przytrzymaniu powiadomienia. Wygląd zależy od iOS.</small></details>
+          <details><summary>Podgląd na iPhonie</summary><article style="background:linear-gradient(145deg,#38466b,#202535)"><small>HOME ASSISTANT · teraz</small><h2>PS5 Parental Control</h2><b>Zadanie do zatwierdzenia</b><p>🏆 Sprzątanie pokoju · +15 min</p><div class="row">✓ Przyznaj 15 min</div><div class="row">↩ Do poprawy</div></article><small>Przykład po przytrzymaniu powiadomienia. Wygląd zależy od iOS.</small></details>
           </div>
 
           <small>Prośby i nagrody korzystają z tego samego dziennego limitu. Dziecko może wysłać jedną prośbę naraz, co 5 minut.</small></div>`:""}

@@ -17,7 +17,7 @@ class GuardianFlow(config_entries.ConfigFlow, domain="ps5_guardian"):
         self._async_abort_entries_match({})
         if user_input is None:
             return self.async_show_form(step_id="user", data_schema=vol.Schema({}))
-        return self.async_create_entry(title="PS5 Guardian", data={"setup_pending": True})
+        return self.async_create_entry(title="PS5 Parental Control", data={"setup_pending": True})
 
     async def async_step_reconfigure(self, user_input=None):
         self.existing=self._get_reconfigure_entry()
@@ -93,7 +93,7 @@ class GuardianFlow(config_entries.ConfigFlow, domain="ps5_guardian"):
             data={**d,"verified_source":True}
             if self.existing:
                 return self.async_update_reload_and_abort(self.existing,data_updates={**data,"setup_pending":False})
-            return self.async_create_entry(title="PS5 Guardian",data=data)
+            return self.async_create_entry(title="PS5 Parental Control",data=data)
         return self.async_show_form(step_id="confirm",errors={"base":issue} if issue else {},
             description_placeholders={"power":d["power"],"activity":d["activity"],"profiles":" / ".join(filter(None,d["profile_names"]))},
             data_schema=vol.Schema({vol.Required("accept",default=False):bool}))

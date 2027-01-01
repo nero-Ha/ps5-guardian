@@ -1,4 +1,4 @@
-"""PS5 Guardian powered by PS5 MQTT."""
+"""PS5 Parental Control powered by PS5 MQTT."""
 import asyncio
 import secrets
 import time
@@ -41,21 +41,21 @@ async def async_setup(hass, config):
 async def async_setup_entry(hass, entry):
     if entry.data.get("setup_pending"):
         await panel_custom.async_register_panel(
-            hass, PATH, "ps5-guardian-setup", sidebar_title="PS5 Guardian",
+            hass, PATH, "ps5-guardian-setup", sidebar_title="PS5 Parental Control",
             sidebar_icon="mdi:shield-controller", require_admin=True,
-            module_url="/ps5_guardian_static/setup.js?v=092")
+            module_url="/ps5_guardian_static/setup.js?v=093")
         return True
     guardian = Guardian(hass, entry)
     await guardian.start()
     entry.async_on_unload(hass.bus.async_listen("mobile_app_notification_action",guardian.on_phone))
     hass.data[DOMAIN] = guardian
     await panel_custom.async_register_panel(
-        hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Guardian",
-        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=091source", require_admin=True,
+        hass, PATH, "ps5-guardian-panel", sidebar_title="PS5 Parental Control",
+        sidebar_icon="mdi:shield-controller", module_url=URL+"?v=093clock", require_admin=True,
     )
     await panel_custom.async_register_panel(
         hass, PATH+"-rodzic", "ps5-guardian-panel", sidebar_title=None,
-        module_url=URL+"?v=091source", require_admin=False)
+        module_url=URL+"?v=093clock", require_admin=False)
     entry.async_on_unload(async_track_state_change_event(
         hass, [entry.data[k] for k in ("power", "activity")], guardian.tick))
     entry.async_on_unload(async_track_time_interval(
@@ -75,7 +75,7 @@ async def async_unload_entry(hass, entry):
     guardian = hass.data.pop(DOMAIN)
     await guardian.tick(None)
     if not getattr(hass,"is_stopping",False):
-        await guardian.warn("stopped","Integracja PS5 Guardian została wyładowana. Sprawdź, czy ochrona jest aktywna.")
+        await guardian.warn("stopped","Integracja PS5 Parental Control została wyładowana. Sprawdź, czy ochrona jest aktywna.")
     return True
 
 
@@ -347,7 +347,7 @@ class Guardian(Safeguards):
         await self.store.async_save(d)
         if failed:
             await self.hass.services.async_call("persistent_notification","create",
-                {"title":"PS5 Guardian","message":msg,"notification_id":"ps5_guardian_sleep"},blocking=False)
+                {"title":"PS5 Parental Control","message":msg,"notification_id":"ps5_guardian_sleep"},blocking=False)
 
     async def start(self):
         saved = await self.restore_state()
@@ -426,7 +426,7 @@ class Guardian(Safeguards):
     async def junior_notice(self, child, browser, voice, minutes, screen="", speaker="", style="mission"):
         async def problem(channel):
             await self.hass.services.async_call("persistent_notification","create",
-                dict(title="PS5 Guardian · nowe zadanie",message="Sprawdź kanał powiadomień: "+channel,
+                dict(title="PS5 Parental Control · nowe zadanie",message="Sprawdź kanał powiadomień: "+channel,
                      notification_id="guardian_junior_"+channel),blocking=False)
         if browser:
             try:
@@ -466,11 +466,11 @@ class Guardian(Safeguards):
         try:
             if phone not in self.phones():
                 raise ValueError
-            await self.hass.services.async_call("notify",phone,dict(title="PS5 Guardian",
+            await self.hass.services.async_call("notify",phone,dict(title="PS5 Parental Control",
                 message=message,data=dict(url=path,clickAction=path,**(options or {"tag":"guardian_tasks"}))),blocking=True)
         except Exception:
             await self.hass.services.async_call("persistent_notification","create",
-                dict(title="PS5 Guardian",message="Nie udało się wysłać powiadomienia. Sprawdź wybór telefonu.",
+                dict(title="PS5 Parental Control",message="Nie udało się wysłać powiadomienia. Sprawdź wybór telefonu.",
                      notification_id="guardian_push"),blocking=False)
 
     async def candidates(self):
@@ -727,7 +727,8 @@ class Guardian(Safeguards):
             result["available_bonus"]=max(0,data["cap"]-data["bonus"])
             result["activity"] = self.state("activity")
             result.update(self.sources)
-            result.update(mode=data["mode"],counts=data["counts"],balances=balances(data,now),
+            result.update(mode=data["mode"],counts=list(data["counts"]),balances=balances(data,now),
+                          playing_slots=list(data.get("profiles",[])),
                           enforce=data["enforce"],rule=rule(data,now),blocked=data["block"]==data["day"],
                           notice=data.get("notice",""))
             result.update(admin=user.is_admin, left=remaining(data, now),
