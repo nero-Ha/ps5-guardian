@@ -17,4 +17,29 @@ jobs:
             python test_control.py
             python -m unittest test_sources
             python ha_smoke.py'
+      - run: node test_cards.cjs && node test_clock.cjs && node test_junior.cjs
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: install
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-main
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish a new version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er '.version' custom_components/ps5_guardian/manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "$version" >/dev/null 2>&1; then exit 0; fi
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft == false and .prerelease == false)][0].tag_name // "0.0.0"')
+          [[ "$(printf '%s\n' "$latest" "$version" | sort -V | tail -1)" == "$version" ]] || exit 0
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]] || exit 0
+          awk -v h="# $version" '/^# / {show=($0==h); next} show' CHANGELOG.md > "$RUNNER_TEMP/changes.md"
+          grep -q '[[:alnum:]]' "$RUNNER_TEMP/changes.md"
+          gh release create "$version" --target "$GITHUB_SHA" --title "PS5 Parental Control $version" --notes-file "$RUNNER_TEMP/changes.md" --latest
 
