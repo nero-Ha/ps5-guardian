@@ -229,6 +229,18 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
 .playTools button:enabled:active{transform:scale(.96)}
 .meter strong,.stats b{font-variant-numeric:tabular-nums}
 @media(max-width:360px){.minutes{grid-template-columns:1fr 1fr}}
+#settings #juniorAccess{background:linear-gradient(130deg,#142c49,#151932);border:1px solid #37597b;border-radius:20px;padding:18px}
+#juniorState,#jrWarning{color:#ffda87;font-size:14px}
+.jrGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin:16px 0}
+.jrGrid>div{--t:#66f4db;background:linear-gradient(140deg,#134247,#102536);border:1px solid #287675;padding:16px;border-radius:17px;overflow-wrap:anywhere}
+.jrGrid>div+div{--t:#d3b7ff;background:linear-gradient(140deg,#392a64,#211b40);border-color:#6c53a2}
+.jrGrid svg{display:block;width:30px;fill:none;stroke:var(--t);stroke-width:1.7;margin-bottom:10px}
+.jrGrid strong{display:block;color:var(--t);margin-top:6px;font-size:17px}
+#settings .jrGrid p{color:#e3ebfa;line-height:1.45;margin-bottom:0}
+#guideMenu button[data-area=junior][aria-pressed=true],#settings #jrAccount,#settings #jrTasks{background:#174961;color:#aaf5ff;border:1px solid #36bad7}
+#settings #jrNotify{background:#402e62;color:#eddbff;border:1px solid #a883ef}
+#settings #rewardAccess #presets .active{background:#ffd37d;color:#241903}
+@media(max-width:470px){#guideMenu button[data-area=family]{grid-column:1/-1}}
 </style><main><aside><div class="brand"><i>◈</i>PS5<br>Guardian</div><small>Kontrola rodzicielska</small><nav></nav></aside><header><button aria-label="Menu">☰</button><span class="brand">PS5 Parental Control</span><h1></h1><small>Zablokowano</small><button hidden id="lock">Zablokuj</button></header><form id="gate"></form>
       <div role="alert" id="error"></div><div id="taskAlert" role="status"></div><section></section><div id="body"></div></main>`;
     this.find = selector => this.shadowRoot.querySelector(selector);
@@ -811,32 +823,29 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         <div class="group"><h2>Co zrobić po upływie czasu?</h2>
         <label>Usypiaj PS5 automatycznie<input name="enforce" type="checkbox" ${d.enforce?"checked":""}></label>
         <p id="enforceHelp"></p></div>
-        <div class="group"><h2>Zadania za czas gry</h2>
-        <p>Ty wybierasz zadanie i nagrodę. Dziecko zgłasza wykonanie. Ty decydujesz, czy przyznać minuty.</p>
-        <label>Udostępnij zadania dziecku<input name="enabled" type="checkbox" ${d.enabled?"checked":""}></label>
-        <div id="rewards">
-          <p class="example" id="plan"></p>
-          <div id="pickUser">
-            <h2>1 z 2 · Kto odbiera zadania?</h2>
-            <p>Wybierz osobisty login dziecka w Home Assistant. Każde urządzenie zalogowane na to konto pokaże zadania i pozwoli zgłosić wykonanie. Unikaj wspólnego tabletu.</p>
-            <label>Login w Home Assistant<select name="child"><option value="">Wybierz użytkownika</option>
+        <div class="group" id="juniorAccess">
+          <div class="top"><h2>Karta Junior</h2><strong id="juniorState" role="status"></strong></div>
+          <p>Wybierz konto dziecka w Home Assistant. Po zapisaniu na karcie Junior pojawi się czas gry i przerwy, nawet gdy zadania są wyłączone.</p>
+            <label>Login w Home Assistant<select name="child"><option value="">Bez dostępu do Junior</option>
             ${Object.entries(d.users).map(([id,name])=>`<option value="${id}" ${id===d.child?"selected":""}>${escapeText(name)}</option>`).join("")}</select></label>
-            <button type="button" id="nextReward">Dalej · ustal nagrody →</button>
+          <div class="jrGrid">
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><b>Telefon dziecka</b><strong id="jrPhone"></strong><p>Na telefonie otwórz pulpit z kartą Junior na tym samym koncie.</p></div>
+            <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M9 17l-2 4h10l-2-4M11 14h2"/></svg><b>Google Nest Hub</b><strong id="jrHub"></strong><p>Home Assistant Cast używa wspólnego konta. Wszystkie ekrany Cast z kartą Junior mogą zobaczyć dane i zgłaszać zadania lub prosić o czas, gdy zadania są włączone.</p></div>
           </div>
-          <div id="pickCap">
-            <h2>2 z 2 · Ile czasu można zdobyć?</h2>
-            <p>To maksymalna suma nagród ze wszystkich zadań w ciągu dnia. Czas podstawowy ustawiasz osobno.</p>
+          <p id="jrWarning" hidden></p>
+          <button type="button" id="jrTasks">Zadania i nagrody →</button>
+          <button type="button" id="jrNotify">Powiadomienia →</button>
+        </div>
+        <div class="group" id="rewardAccess"><h2>Zadania i nagrody</h2>
+          <button type="button" id="jrAccount"></button>
+          <label>Włącz zadania i prośby o czas<input name="enabled" type="checkbox" ${d.enabled?"checked":""}></label>
+          <p>Dziecko zgłasza wykonanie zadania. Minuty doliczymy dopiero po Twojej zgodzie.</p>
+          <div id="rewards">
+            <h2>Dzienny limit nagród</h2>
             <div id="presets">${[15,30,45,60].map(n=>`<button type="button" data-min="${n}">${n} min</button>`).join(" ")}</div>
             <label>Maksymalna liczba minut dziennie<input name="cap" type="number" min="0" max="1440" required value="${d.cap}"></label>
             <p id="bonusHelp"></p><p id="recipient"></p>
-            <button type="button" id="backReward">← Wróć</button>
-            <button type="button" id="reviewReward">Podsumowanie →</button>
-          </div>
-          <div id="review">
-            <p id="exampleReward"></p>
-            <p>Powiadomienia zobaczycie w panelu Guardian. Minuty przyznajesz w zakładce „Zadania”. Niewykorzystana nagroda wygasa o północy.</p>
-            <button type="button" id="editReward">Zmień odbiorcę lub nagrody</button>
-          </div>
+            <details><summary>Jak działa nagroda?</summary><p id="exampleReward"></p></details>
         </div></div>
         ${d.phones?`<div class="group"><h2>Powiadomienia</h2>
           <style>
@@ -860,9 +869,9 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
           </style>
           <div id="routeMap" aria-live="polite"><strong id="routeTarget"></strong><span id="routeChannels"></span><span id="routeParent"></span></div>
           <div class="notifyRoute" style="--accent:#68f0ce"><h3>01 · Kto odbiera zadania?</h3>
-          <div class="routePair"><label>Użytkownik Home Assistant<select id="routeUser"></select></label>
+          <div class="routePair"><button id="routeUser" type="button"></button>
           ${phone("child_phone","Telefon użytkownika")}</div>
-          <small>Wskaż telefon ręcznie. Lista pokazuje wszystkie telefony z aplikacją HA. Wybrane konto obsługuje też kartę Junior i nagrody.</small>
+          <small>Wybierz telefon dziecka. Lista zawiera też telefony innych domowników.</small>
           <div id="routeChange" hidden>Zmiana konta dotyczy całego Juniora. Sprawdź zadania i wybierz ponownie urządzenia przed zapisem.</div>
           <h3 style="margin-top:18px">Wiadomość na telefon</h3>
           ${pickJunior("junior_style","Gotowy tekst",{mission:"Misja · zachęta i nagroda",short:"Krótki · zadanie i minuty",private:"Dyskretny · bez treści i minut"})}
@@ -892,7 +901,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       <label>Co trzeba zrobić?<input name="title" maxlength="100" placeholder="Np. Wynieś śmieci" required></label>
       <label>Nagroda w minutach<input name="reward" type="number" min="1" max="${d.cap}" value="${Math.min(d.cap,15)}" required></label>
       <button class="primary">Wyślij dziecku</button><output role="status"></output></form>`);
-      else body.insertAdjacentHTML("afterbegin",'<p id="setupTasks" class="guideNote">Żeby dodać zadanie, włącz „Zadania za czas gry”, wybierz dziecko i zapisz ustawienia.</p>');
+      else body.insertAdjacentHTML("afterbegin",'<p id="setupTasks" class="guideNote">Wybierz konto w Junior, włącz zadania i zapisz ustawienia. Tutaj pojawi się formularz nowego zadania.</p>');
       if(d.eligible){
         const admins=Object.entries(d.eligible);
         const familyNames=Object.keys(d.delegates||{}).map(id=>d.candidates?.[id]).filter(Boolean);
@@ -996,7 +1005,7 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         };
       }
       const form=body.querySelector("#settings"), fields=form.elements;
-      let step=d.child&&d.enabled?3:1;
+
       const update=()=>{
         const br=fields.breaks.checked;
         this.find("#breakTimes").hidden=!br;
@@ -1008,49 +1017,45 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         this.find("#first").textContent=both?"Razem":(d.profile_names?.[0]||"Profil 1");
         this.find("#modeHelp").textContent=both?"Oba profile korzystają z jednej puli. Przy 120 minutach, po godzinie na jednym profilu zostaje godzina na obu łącznie.":"Każdy profil ma własną pulę. Gdy zmienisz profil, Guardian liczy czas drugiego profilu.";
         this.find("#enforceHelp").textContent=fields.enforce.checked?"Po wyczerpaniu limitu lub blokadzie Guardian próbuje uśpić całą konsolę. Gdy PS5 nadal działa, może ponowić próbę i sprawdzić wynik.":"Tylko obserwacja. Guardian liczy czas i pokazuje wynik. Nie usypia konsoli ani nie restartuje dodatku.";
+        if(!fields.child.value)fields.enabled.checked=false;
         this.find("#rewards").hidden=!fields.enabled.checked;
         if(!fields.enabled.checked) fields.cap.value=d.cap;
-        form.querySelector("footer button").disabled=fields.enabled.checked&&step!==3;
-        const cap=Number(fields.cap.value);
-        const recipient=fields.child.value?fields.child.selectedOptions[0].textContent:"Wybierz odbiorcę";
-        this.find("#plan").textContent=recipient+" · do "+cap+" min dodatkowo dziennie";
-        this.find("#pickUser").hidden=step!==1;
-        this.find("#pickCap").hidden=step!==2;
-        this.find("#review").hidden=step!==3;
-        this.find("#nextReward").disabled=!fields.child.value;
-        this.find("#reviewReward").disabled=cap<Math.max(1,d.bonus)||cap>1440||!Number.isInteger(cap);
+        const cap=Number(fields.cap.value),uid=fields.child.value;
+        const recipient=uid?fields.child.selectedOptions[0].textContent:"Wybierz konto";
+        const changed=uid!==(d.child||"");
+        this.find("#juniorState").textContent=changed?"Do zapisania":uid?"Konto przypisane":"Brak konta";
+        this.find("#jrPhone").textContent=uid?recipient:"Brak dostępu";
+        this.find("#jrHub").textContent=uid?"Cast · "+recipient:"Brak dostępu";
+        this.find("#jrAccount").textContent="Junior · "+recipient+" →";
+        this.find("#jrWarning").hidden=!changed;
+        this.find("#jrWarning").textContent=(d.child?"Zmiana konta resetuje zgłoszenia i wybór powiadomień. ":"")+(uid?"Zapisz ustawienia, aby przypisać konto.":"Zapisanie odłączy kartę i wyłączy zadania.");
+        fields.enabled.disabled=!uid;
+        form.querySelector("footer button").disabled=fields.enabled.checked&&(!uid||cap<Math.max(1,d.bonus)||cap>1440||!Number.isInteger(cap));
         for(const b of form.querySelectorAll("[data-min]")) b.classList.toggle("active",Number(b.dataset.min)===cap);
         const reward=Math.min(15,cap);
         this.find("#exampleReward").textContent="Przykład: "+recipient+" zgłasza posprzątanie przedpokoju. Po Twojej akceptacji dostaje "+reward+" min. Przy takim limicie można przyznać "+Math.floor(cap/Math.max(1,reward))+" takich nagród dziennie. "+(both?"Czas trafia do wspólnej puli.":"Czas trafia na pierwszy profil.");
         this.find("#bonusHelp").textContent="Dziś przyznano "+d.bonus+" min. Można jeszcze przyznać "+Math.max(0,cap-d.bonus)+" min. Niewykorzystane minuty wygasają o północy.";
         this.find("#recipient").textContent=both?"Nagrody zwiększają wspólną pulę obu profili.":"Nagrody trafiają tylko do pierwszego profilu.";
       };
-      for(const [id,n] of Object.entries({editReward:1,nextReward:2,backReward:1,reviewReward:3})){
-        this.find("#"+id).onclick=()=>{step=n;update()};
-      }
       this.find("#presets").onclick=e=>{
         if(e.target.dataset.min){fields.cap.value=e.target.dataset.min;form.oninput()}
       };
-      fields.enabled.onchange=()=>{step=1;update()};
+
       const routeUser=this.find("#routeUser")
       let lastRecipient=fields.child.value
-      if(routeUser){
-        routeUser.replaceChildren(...Array.from(fields.child.options,o=>o.cloneNode(true)))
-        routeUser.value=lastRecipient
-        routeUser.addEventListener("input",()=>{fields.child.value=routeUser.value})
-      }
       const togglePhone=()=>{
         if(routeUser){
           const name=f=>f.selectedOptions[0]?.textContent||"—"
           const uid=fields.child.value
           if(lastRecipient!==uid){
+            if(!uid)fields.enabled.checked=false;
             fields.child_phone.value=""
             fields.junior_browser.checked=false
             fields.junior_voice.checked=false
             fields.junior_screen.value=""
             lastRecipient=uid
           }
-          routeUser.value=uid
+          routeUser.textContent=uid?"Junior · "+name(fields.child)+" →":"Wybierz konto Junior →"
           this.find("#routeChange").hidden=uid===(d.child||"")
           this.find("#routeTarget").textContent=(uid?name(fields.child):"Wybierz konto")+" → "+(fields.child_phone.value?name(fields.child_phone):"bez telefonu")
           this.find("#routeChannels").textContent=!fields.enabled.checked?"Zadania wyłączone w ustawieniach nagród":!uid?"Brak odbiorcy":[fields.junior_browser.checked?"Ekran · "+name(fields.junior_screen):"Ekran wyłączony",fields.junior_voice.checked?"Głos · "+name(fields.junior_speaker):"Głos wyłączony"].join("   /   ")
@@ -1076,7 +1081,8 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       body.prepend(tour);
       const areas=[
         ["play","Czas gry","Limity i przerwy",[...form.querySelectorAll(":scope > .group")].slice(0,2)],
-        ["tasks","Zadania","Dziecko i nagrody",[this.find("#add")||this.find("#setupTasks"),fields.enabled.closest(".group")]],
+        ["junior","Junior","Konto i Google Hub",[this.find("#juniorAccess")]],
+        ["tasks","Zadania","Nagrody i prośby",[this.find("#add")||this.find("#setupTasks"),fields.enabled.closest(".group")]],
         ["notify","Powiadomienia","Telefon, ekran i głos",[fields.parent_phone?.closest(".group")]],
         ["family","Rodzina","Dostęp i role",[this.find("#family"),this.find("#parents")]]
       ].filter(a=>a[3].some(Boolean));
@@ -1095,14 +1101,15 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
         form.querySelector("footer").hidden=this.group==="family"&&form.hidden;
       };
       menu.onclick=e=>{const a=e.target.closest("button");if(a){
-        if(fields.enabled.checked&&step!==3&&a.dataset.area!=="tasks"){
-          showArea("tasks");this.find("#rewards").scrollIntoView({block:"center"});return
-        }
         showArea(a.dataset.area)
       }};
       form.addEventListener("invalid",e=>{const dest=areas.find(a=>a[3].some(n=>n?.contains(e.target)));if(dest){showArea(dest[0]);e.target.closest("details")?.setAttribute("open","")}},true);
       if(this.find("#invite"))this.find("#invite").addEventListener("click",()=>showArea("family"));
-      if(fields.enabled.checked&&step!==3)this.group="tasks";
+      for(const [button,area] of [["jrTasks","tasks"],["jrNotify","notify"],["jrAccount","junior"]]){
+        this.find("#"+button).onclick=()=>{showArea(area);menu.scrollIntoView({block:"nearest"})};
+      }
+      if(routeUser)routeUser.onclick=()=>{showArea("junior");menu.scrollIntoView({block:"nearest"})};
+      this.find("#jrNotify").hidden=!routeUser;
       showArea(this.group);
 
       const tips=[
@@ -1110,7 +1117,8 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
       [form.querySelector("details"),"Plan tygodnia","Rozwiń plan i ustaw minuty dla każdego dnia. Zero oznacza brak czasu podstawowego."],
       [fields.breaks.closest(".breakBox"),"Przerwy","Włącz i wpisz np. 60 i 10. Po godzinie gry dziecko zobaczy prośbę o uśpienie PS5. Odliczanie ruszy w spoczynku."],
       [fields.enforce.closest("label"),"Usypianie","Włącz, jeśli Guardian ma sam usypiać PS5. Wyłącz, aby tylko obserwować."],
-      [fields.enabled.closest(".group"),"Nagrody","Wybierz konto dziecka i dzienny limit nagród. Zapisz ustawienia, potem wyślij zadanie. Minuty przyznaje rodzic."],
+      [this.find("#juniorAccess"),"Junior","Wybierz login dziecka. Google Hub korzysta z niego przez wspólne konto Cast. Zapisz ustawienia."],
+      [fields.enabled.closest(".group"),"Nagrody","Włącz zadania i wybierz dzienny limit nagród. Zapisz ustawienia, potem wyślij zadanie. Minuty przyznaje rodzic."],
       [fields.parent_phone?.closest(".group"),"Telefon","Wybierz odbiorcę. Włącz decyzje z telefonu, aby zatwierdzać zadania bez otwierania panelu."],
       [this.find("#family"),"Dodaj rodzica","Zobacz, jak przyznać dostęp tylko do zadań. Pokaz nie zmienia uprawnień."],
       [this.find("#family"),"Logowanie rodziny","Zmień → Logowanie rodzica. Tylko konto HA oznacza, że na każdym urządzeniu z tą sesją dana osoba użyje wybranych uprawnień bez PIN-u. Przy aktywnym 2FA pozostaw logowanie Guardiana."],
@@ -1124,7 +1132,8 @@ main.open aside nav button[data-page="Bezpieczeństwo"].active{background:#15535
          "Plan tygodnia":["Plan tygodnia","Poniedziałek · 60 min","Wtorek · 90 min"],
          Przerwy:["Obowiązkowe przerwy","Gra · 60 min","Odpoczynek · 10 min"],
          Usypianie:["Po limicie","Usypiaj PS5","Tryb obserwacji"],
-         Nagrody:["Zadania","Wybierz dziecko","Nagroda · 15 min"],
+         Junior:["Junior","Wybierz konto HA","Zapisz ustawienia"],
+         Nagrody:["Zadania","Włącz zadania","Nagroda · 15 min"],
          Telefon:["Powiadomienia","Telefon rodzica","Decyzje z telefonu"],
          "Dodaj rodzica":["＋ Dodaj rodzica","Osoby · wybierz konto","✓ Zatwierdzanie zadań"],
          "Logowanie rodziny":["Dostęp rodziców","Zmień → Logowanie rodzica","Zapisz dostęp rodzica"],
