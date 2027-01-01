@@ -697,6 +697,7 @@ class Guardian(Safeguards):
                     active_tasks={k:{field:v.get(field) for field in ("status","title","reward","extra")} for k,v in active_tasks.items()}
                 return dict(**({"cast_view": True} if cast_view else {}),pause=pause_info(data,now),admin=user.is_admin, enabled=data["enabled"], mode=data["mode"],
                             blocked=data["block"]==data["day"], enforce=data["enforce"],
+                            activity_entity=self.entry.data["activity"],
                             playing=bool(data.get("profiles")) if not slot else 0 in data.get("profiles",[]),
                             missing=data.get("signal") in ("gap","uncertain"),
                             left=balances(data,now)[slot], used=data["counts"][slot],
