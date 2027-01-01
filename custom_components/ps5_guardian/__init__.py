@@ -29,6 +29,7 @@ URL = "/ps5_guardian_static/parent-086.js"
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths([
         StaticPathConfig("/ps5_guardian_static/guardian-time-card.js", str(Path(__file__).with_name("guardian-time-card.js")), False),
+        StaticPathConfig("/ps5_guardian_static/setup.js", str(Path(__file__).with_name("setup.js")), False),
         StaticPathConfig(URL, str(Path(__file__).with_name("parent-086.js")), False)
     ])
     websocket_api.async_register_command(hass, auth_handle)
@@ -38,6 +39,12 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    if entry.data.get("setup_pending"):
+        await panel_custom.async_register_panel(
+            hass, PATH, "ps5-guardian-setup", sidebar_title="PS5 Guardian",
+            sidebar_icon="mdi:shield-controller", require_admin=True,
+            module_url="/ps5_guardian_static/setup.js?v=092")
+        return True
     guardian = Guardian(hass, entry)
     await guardian.start()
     entry.async_on_unload(hass.bus.async_listen("mobile_app_notification_action",guardian.on_phone))
@@ -59,6 +66,9 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_unload_entry(hass, entry):
+    if entry.data.get("setup_pending"):
+        frontend.async_remove_panel(hass, PATH)
+        return True
     frontend.async_remove_panel(hass, PATH+"-rodzic")
     frontend.async_remove_panel(hass, PATH)
     guardian = hass.data.pop(DOMAIN)

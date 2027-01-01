@@ -12,13 +12,20 @@ async def async_setup(hass,config):
    flow=hass.config_entries.flow
    result=await flow.async_init('ps5_guardian',context={'source':'user'})
    print('Initial step',result['step_id'],flush=True)
+   assert result['step_id']=='user'
+   result=await flow.async_configure(result['flow_id'],{})
+   entry=result['result']
+   assert entry.state.value=='loaded' and entry.data['setup_pending']
+   assert 'ps5_guardian' not in hass.data
+   result=await flow.async_init('ps5_guardian',context={'source':'reconfigure','entry_id':entry.entry_id})
    assert result['step_id']=='missing_core'
    hass.states.async_set('switch.demo','off')
    hass.states.async_set('sensor.demo','none',{'power':'STANDBY','device_status':'online'})
    for values in [{'choice':'mqtt'},{'power':'switch.demo','activity':'sensor.demo'},{'first':'Demo'},{'accept':True}]:
     result=await flow.async_configure(result['flow_id'],values)
     print(result['type'],result.get('step_id'),result.get('errors'),flush=True)
-   entry=result['result']
+   assert result['type']=='abort' and not entry.data['setup_pending']
+   await hass.async_block_till_done()
    print('Entry',entry.state,flush=True)
    assert entry.state.value=='loaded'
    assert not hass.data['ps5_guardian'].data['enforce']

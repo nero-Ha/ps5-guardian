@@ -1,6 +1,7 @@
 {
   "config": {
     "step": {
+      "user": {"title": "Add the parent panel", "description": "After submitting, open PS5 Guardian in the sidebar. The panel will look for Core and guide you through pairing. Limits stay inactive."},
       "source": {
         "title": "1 · PS5 detected",
         "description": "Available consoles: {count}. Check the selection before continuing to profiles. Confirm at the end.",

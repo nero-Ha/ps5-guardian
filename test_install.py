@@ -24,7 +24,9 @@ async def main():
  helpers.entity_registry.async_get.return_value.entities=entries
  f=GuardianFlow()
  f.hass=S(config=S(language='pl'),states=states)
- assert (await f.async_step_user())['step_id']=='missing_core'
+ assert (await f.async_step_user())['step_id']=='user'
+ assert (await f.async_step_user({}))['data']=={'setup_pending':True}
+ assert (await f.async_step_source())['step_id']=='missing_core'
  for k,e in [('power','switch.demo'),('reason','sensor.demo')]:
   entries[e]=S(entity_id=e,platform='mqtt',device_id='demo',disabled_by=None,unique_id='ps5_guardian_core_123456789abc_'+k)
  assert (await f.async_step_missing_core({'choice':'retry'}))['step_id']=='offline'

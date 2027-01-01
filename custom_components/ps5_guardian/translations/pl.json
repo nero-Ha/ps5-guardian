@@ -1,6 +1,7 @@
 {
   "config": {
     "step": {
+      "user": {"title": "Dodaj panel rodzica", "description": "Po zatwierdzeniu otwórz PS5 Guardian w menu bocznym. Panel wyszuka Core i pokaże dalsze kroki. Limity pozostaną nieaktywne."},
       "source": {
         "title": "1 · Wykryto PS5",
         "description": "Dostępne konsole: {count}. Sprawdź wybór i przejdź do profili. Połączenie zapiszesz dopiero na końcu.",

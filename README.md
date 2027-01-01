@@ -8,9 +8,10 @@
 
 ## Instalacja
 
-1. Wybierz jedno źródło. Zalecany [PS5 Guardian Core 0.6.0+](https://github.com/nero-Ha/ps5-guardian-core#install) instalujesz ze sklepu aplikacji Home Assistant. Sparuj PS5, włącz sterowanie i wykrywanie MQTT. Alternatywnie użyj działającego PS5 MQTT. Nie uruchamiaj obu kontrolerów jednocześnie do sterowania tą samą konsolą.
-2. W HACS otwórz menu ⋮ → Niestandardowe repozytoria. Wklej https://github.com/nero-Ha/ps5-guardian i wybierz typ **Integracja**. Pobierz PS5 Guardian. Uruchom ponownie Home Assistant.
-3. Ustawienia → Urządzenia i usługi → Dodaj integrację → PS5 Guardian. Wykrywanie korzysta z rejestru encji MQTT. Przy braku wyniku sprawdź wersję Core, brokera i stan PS5. Ręczny wybór Core też wymaga zarejestrowanej pary encji z jednej konsoli. PS5 MQTT wymaga encji zasilania i aktywności z atrybutami device_status, power, players i title_id.
+1. W HACS otwórz menu ⋮ → Niestandardowe repozytoria. Wklej https://github.com/nero-Ha/ps5-guardian i wybierz typ **Integracja**. Pobierz PS5 Guardian. Uruchom ponownie Home Assistant.
+2. Dodaj integrację PS5 Guardian w Urządzeniach i usługach. Otwórz panel z paska bocznego. Bez źródła nie działa pomiar ani sterowanie.
+3. Wybierz jedno źródło. Zalecany [PS5 Guardian Core 0.6.0+](https://github.com/nero-Ha/ps5-guardian-core#install) instalujesz ze sklepu aplikacji Home Assistant. Sparuj PS5, włącz sterowanie i wykrywanie MQTT. Alternatywnie użyj działającego PS5 MQTT. Nie uruchamiaj obu kontrolerów jednocześnie do sterowania tą samą konsolą.
+   W panelu otwórz integrację → ⋮ przy wpisie PS5 Guardian → Konfiguruj ponownie. Wykrywanie korzysta z rejestru encji MQTT. Przy braku wyniku sprawdź wersję Core, brokera i stan PS5. Ręczny wybór Core też wymaga zarejestrowanej pary encji z jednej konsoli. PS5 MQTT wymaga encji zasilania i aktywności z atrybutami device_status, power, players i title_id.
 4. Wpisz nazwy profili PSN w kolejności zgodnej z limitami. Zatwierdź źródło. Otwórz panel administratora przez HTTPS. Ustaw własne zabezpieczenie i sprawdź liczniki przed włączeniem egzekwowania limitów. Ustawienia początkowe nie włączają automatycznego usypiania.
 5. Opcjonalna karta Junior wymaga wskazania konta dziecka. Dodaj zasób JavaScript Module `/ps5_guardian_static/guardian-time-card.js`, a potem kartę z poniższym YAML. Powiadomienia i głos są opcjonalne. Głos wymaga encji tts.piper. Link powiadomienia dziecka otwiera domyślny pulpit HA. Ekrany HA Cast korzystają ze wspólnego konta i mogą zgłaszać zadania po powiązaniu dziecka. Nagrody wymagają zatwierdzenia rodzica.
 
