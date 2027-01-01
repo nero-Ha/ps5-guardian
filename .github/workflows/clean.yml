@@ -1,0 +1,19 @@
+name: Clean installation
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run in Home Assistant stable with a temporary configuration
+        run: |
+          docker run --rm --entrypoint /bin/sh -v "$PWD:/project:ro" -w /project ghcr.io/home-assistant/home-assistant:stable -ec '
+            python -m pip install --disable-pip-version-check --target /tmp/deps pyotp==2.9.0
+            export PYTHONPATH=/tmp/deps:/project
+            python test_install.py
+            python test_control.py
+            python -m unittest test_sources
+            python ha_smoke.py'
